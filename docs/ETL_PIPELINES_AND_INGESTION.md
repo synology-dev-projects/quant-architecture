@@ -101,7 +101,7 @@ graph LR
   - Automated trigger via Synology Task Scheduler (`09:30 ET` / `06:30 PT`).
   - Evaluates against `get_last_market_day()` (rolls back across weekends and NYSE market holidays).
   - Verifies presence of institutional sweeps in `unusual_option_flow_te` for target session before computing scorecard snapshots.
-  - **Rate-Limit Window Batching & Anti-Block Hardening (`v1.2.7`):** Uses a full Chrome `User-Agent`, batches requests in chunks of `25` tickers with a `65s` window-reset cooldown (`0.8s–1.4s` jittered pacing, hard cap `48`/run), honors HTTP `429` `Retry-After` once without triggering `/login` re-auth, circuit-breaks after `5` consecutive failures, and spaces Prefect retries (`retries=1, retry_delay_seconds=90`).
+  - **Steady Sequential Pacing & Fail-Condition Hardening (`v1.2.8`):** Uses a full Chrome `User-Agent`, shuffles watchlist order, paces steadily at `2.2s–3.2s` random jitter (~22 req/min avg, hard cap `48`/run), fails fast on fresh login rejection (`max_auth_attempts=1` while expired cached sessions auto-recover once inside `dexgex.py`), honors HTTP `429` `Retry-After` once without `/login` re-auth, circuit-breaks after `5` consecutive failures, sets Prefect `execute-snapshot` `retries=0`, and persists partial valid rows before failing loudly (`exit 1` + NTFY Priority 5 alert + `pipeline_runs = FAILED`) if `< 80%` valid or circuit breaker trips.
   - Commits atomic upserts into PostgreSQL fact table `gexdex_snapshot`.
 * **Target Table:** `gexdex_snapshot` on PostgreSQL 16 `quant_db` (Port 5435).
 
