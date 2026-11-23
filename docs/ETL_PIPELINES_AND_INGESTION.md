@@ -98,9 +98,10 @@ graph LR
 * **Source:** TradingEdge DEX/GEX option models filtered by upstream institutional option flow watchlist.
 * **Frequency:** Daily incremental cron at **Market Open (09:15 ET)** based on the **last completed market session data** (`get_last_market_day`).
 * **Execution:**
-  - Automated trigger via Synology Task Scheduler (`09:15 ET`).
+  - Automated trigger via Synology Task Scheduler (`09:30 ET` / `06:30 PT`).
   - Evaluates against `get_last_market_day()` (rolls back across weekends and NYSE market holidays).
   - Verifies presence of institutional sweeps in `unusual_option_flow_te` for target session before computing scorecard snapshots.
+  - **Rate-Limit Window Batching & Anti-Block Hardening (`v1.2.7`):** Uses a full Chrome `User-Agent`, batches requests in chunks of `25` tickers with a `65s` window-reset cooldown (`0.8s–1.4s` jittered pacing, hard cap `48`/run), honors HTTP `429` `Retry-After` once without triggering `/login` re-auth, circuit-breaks after `5` consecutive failures, and spaces Prefect retries (`retries=1, retry_delay_seconds=90`).
   - Commits atomic upserts into PostgreSQL fact table `gexdex_snapshot`.
 * **Target Table:** `gexdex_snapshot` on PostgreSQL 16 `quant_db` (Port 5435).
 
