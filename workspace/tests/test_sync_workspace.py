@@ -221,3 +221,9 @@ def test_protocol_graph_reset_hooks_sync_push(monkeypatch, tmp_path: Path):
     monkeypatch.setenv("PROTOCOL_SKIP_WORKSPACE_SYNC", "1")
     protocol_graph.cmd_reset(mock.Mock(no_sync=False))
     assert calls == []
+
+    # PROTOCOL_TEST_MODE=1 skips sync_workspace.py (prevents git push during pytest)
+    monkeypatch.delenv("PROTOCOL_SKIP_WORKSPACE_SYNC", raising=False)
+    monkeypatch.setenv("PROTOCOL_TEST_MODE", "1")
+    protocol_graph.cmd_reset(mock.Mock(no_sync=False))
+    assert calls == []
