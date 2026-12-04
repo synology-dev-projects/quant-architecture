@@ -45,6 +45,17 @@ The [`docs/`](docs/) directory is the authoritative specification of the live pr
 
 ---
 
-## 🔄 Production Update Invariant
-* This repository is **frozen during everyday development** on `develop`/`develop2`.
-* It is updated and synchronized **strictly when code is promoted to Production (`master`)** with explicit human authorization.
+## 🔄 Multi-Machine Workspace Sync & Bootstrap (`ENH-004`)
+
+To set up the full multi-repo workspace on a new machine (PC or laptop):
+
+```powershell
+mkdir "C:\Coding\VSCode\Quant System"; cd "C:\Coding\VSCode\Quant System"
+git clone -b develop2 git@github.com:synology-dev-projects/quant-architecture.git
+python quant-architecture\workspace\scripts\sync_workspace.py pull --force
+```
+
+This restores root governance/context files (`AGENTS.md`, `GEMINI.md`, `HANDOFF.md`, `.agents/`, `scripts/`, `tests/`) from `workspace/` and clones all fleet repositories listed in `system-map.yaml` onto `develop2`. Copy your `.env` secret files once, then open `QUANT_SYSTEM.code-workspace`.
+
+* **Daily Session Sync:** `python scripts/sync_workspace.py pull` (auto-runs on fresh chat start) / `python scripts/sync_workspace.py push` (auto-runs on `/handoff` and `protocol_graph.py reset` / `promote-prod`).
+* **Branch Discipline:** `develop2` is used for live multi-machine sync (`tasks/`, `system-map.yaml`, `workspace/`); `master` is updated strictly upon Production promotion with explicit human authorization.
