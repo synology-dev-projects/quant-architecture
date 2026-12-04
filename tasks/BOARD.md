@@ -11,8 +11,8 @@
 
 | Category | 🚀 Features | ⚡ Enhancements | 🛡️ Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 3 | 5 | 2 | **10** |
-| **Completed / Done** | 6 | 5 | 9 | **20** |
+| **Active / Backlog** | 3 | 4 | 2 | **9** |
+| **Completed / Done** | 6 | 6 | 9 | **21** |
 | **Total Tracked** | 9 | 10 | 11 | **30** |
 
 ---
@@ -66,6 +66,7 @@
 ### 2. ⚡ Completed Enhancements (`enhancements/completed/`)
 | ID | Title & Release Summary | Completed Release | Date | Ticket Spec |
 | :---: | :--- | :---: | :---: | :--- |
+| `ENH-004`      | Automated Multi-Machine Workspace Sync & Root Governance Mirror (`sync_workspace.py`) | `v1.3.0` | 2026-12-03 | [ENH-004](enhancements/completed/ENH-004-root-agent-assets-git-backup.md) |
 | `ENH-OBSV-01`  | Centralized Log Aggregation & Prometheus Metrics Exporter | `v1.1.25` | 2026-09-18 | [ENH-OBSV-01](enhancements/completed/ENH-OBSV-01-prometheus-metrics-exporter.md) |
 | `ENH-DEPLOY-03`| CI-Driven Automated Living Documentation & Architecture Sync | `v1.1.24` | 2026-09-17 | [ENH-DEPLOY-03](enhancements/completed/ENH-DEPLOY-03-living-docs-ci-sync.md) |
 | `ENH-DEPLOY-02`| Git Worktree Isolation for Parallel Subagent Fleet | `v1.1.22` | 2026-09-12 | [ENH-DEPLOY-02](enhancements/completed/ENH-DEPLOY-02-git-worktree-isolation.md) |

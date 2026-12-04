@@ -4,8 +4,9 @@
 - **ID**: `ENH-004`
 - **Category**: ⚡ Enhancement
 - **Priority**: 🟠 **P2**
-- **Status**: Backlog
-- **Target Release**: `v1.1.43`
+- **Status**: Completed
+- **Completed Date**: `2026-12-03`
+- **Target Release**: `v1.3.0`
 - **Owner**: DevSecOps / Architecture Lead
 - **Components**: `quant-architecture`, `.agents`, `workspace-governance`
 
@@ -25,6 +26,6 @@ If `quant-pwa/.agents/` is removed to enforce Rule 10 SSOT, root `.agents/`, `AG
 ---
 
 ## 3. Acceptance Criteria
-- [ ] Canonical copy of `.agents/` is version-controlled and backed up in GitHub via `quant-architecture`.
-- [ ] Zero loss of agent skills or directives if local workspace is cloned on a new machine.
-- [ ] Pre-commit or sync script verifies parity between root `.agents/` and `quant-architecture`.
+- [x] Canonical copy of `.agents/` is version-controlled and backed up in GitHub via `quant-architecture` (`quant-architecture/workspace/`).
+- [x] Zero loss of agent skills or directives if local workspace is cloned on a new machine (zero-dep bootstrap via `scripts/sync_workspace.py pull`).
+- [x] Pre-commit or sync script verifies parity between root `.agents/` and `quant-architecture` (`sync_workspace.py status` / `push` hooked into `protocol_graph.py` & `/handoff`).
