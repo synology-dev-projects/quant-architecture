@@ -1,0 +1,40 @@
+tables:
+  quant_lvl_data_te:
+    table_name: quant_lvl_data_te
+    primary_keys:
+    - datetime
+    - ticker
+    - start_lvl_price
+    columns:
+      datetime: datetime
+      ticker: ticker
+      start_lvl_price: start_lvl_price
+      end_lvl_price: end_lvl_price
+      comments: comments
+      buy_sell_ind: buy_sell_ind
+      web_link: web_link
+  temp_ticker_test:
+    table_name: TEMP_ticker_test
+    primary_keys:
+    - symbol
+    - datetime
+    columns:
+      symbol: symbol
+      datetime: datetime
+      price: price
+  ticker_data_ibkr:
+    table_name: ticker_data_ibkr
+    primary_keys:
+    - symbol
+    - datetime
+    columns:
+      symbol: symbol
+      datetime: datetime
+      open: open
+      high: high
+      low: low
+      close: close
+      volume: volume
+      barcount: barcount
+      wap: wap
+      barsize: barsize

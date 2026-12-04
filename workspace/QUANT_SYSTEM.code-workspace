@@ -1,0 +1,54 @@
+{
+    "folders":  [
+
+                    {
+                        "name":  "common_config",
+                        "path":  "common_config"
+                    },
+                    {
+                        "name":  "common-lib",
+                        "path":  "common-lib"
+                    },
+                    {
+                        "name":  "market-confluence-pipeline",
+                        "path":  "market-confluence-pipeline"
+                    },
+                    {
+                        "name":  "ibkr-historical-data-pipeline",
+                        "path":  "ibkr-historical-data-pipeline"
+                    },
+                    {
+                        "name":  "quant-level-pipeline",
+                        "path":  "quant-level-pipeline"
+                    },
+                    {
+                        "name":  "quant-pwa",
+                        "path":  "quant-pwa"
+                    },
+                    {
+                        "name":  "quant-architecture",
+                        "path":  "quant-architecture"
+                    },
+                    {
+                        "name":  "unusual-option-flow-pipeline",
+                        "path":  "unusual-option-flow-pipeline"
+                    },
+                    {
+                        "name":  "gexdex-snapshot-pipeline",
+                        "path":  "gexdex-snapshot-pipeline"
+                    },
+                    {
+                        "name":  ".devcontainer",
+                        "path":  ".devcontainer"
+                    }
+                ],
+    "settings":  {
+                     "window.title":  "QUANT_SYSTEM - ${activeEditorShort}${separator}${rootName}",
+                     "agent.terminal.allowedCommands":  [
+                                                            "ssh *",
+                                                            "Get-Content*",
+                                                            "Test-Path*",
+                                                            "python*"
+                                                        ]
+                 }
+}
