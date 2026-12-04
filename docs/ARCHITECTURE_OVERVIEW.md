@@ -24,42 +24,54 @@ The **Quant System** is an end-to-end quantitative options intelligence and auto
 
 ## 3. Network Topology & Unified Architecture Map
 
+<!-- BEGIN:AUTO_TOPOLOGY -->
 ```mermaid
 graph LR
-    subgraph LAN_192_168_1_68 [Synology NAS: 192.168.1.68]
-        subgraph DockerBridge [Docker Network: quant-system-network]
-            FE_PROD[quant-frontend-prod :8095]
-            FE_DEV[quant-frontend-dev :8096]
-            
-            subgraph Monolith [quant-gateway Container :8000]
-                Router[Dynamic Split-Model Router]
-                CB[Defensive Circuit Breaker]
-                Engine[In-Process GexDexService]
-                RAMCache[Top 20 RAM SWR Pre-Cache]
-                MCPServer[MCP SSE Hub]
-            end
-            
-            subgraph DataTier [Database Layer]
-                PG_DB[(🐘 PostgreSQL 16 + TimescaleDB :5435<br/>RAM: ~250MB)]
-                ORA_LEGACY[(Oracle DB XE :1521<br/>Legacy / Deprecated)]
-            end
-
-            CFT[quant-cloudflared-prod]
-        end
-        
-        IB[IBKR Gateway :4002]
+    subgraph External["External Sources"]
+        EXT_tradingedge["tradingedge (scraper)"]
+        EXT_ibkr_gateway["ibkr_gateway (socket)"]
+        EXT_gemini_api["gemini_api (llm)"]
+        EXT_sec_edgar["sec_edgar (http_api)"]
+        EXT_ntfy["ntfy (push_alert)"]
     end
-
-    CFT <== Encrypted Zero-Port Tunnel ==> CFEdge[Cloudflare Edge Network]
-    CFEdge <== HTTPS ==> MobileUser[📱 Mobile Phone / 5G]
-    
-    FE_PROD --> Monolith
-    FE_DEV --> Monolith
-    Monolith -->|psycopg pooled connection| PG_DB
-    Engine --> RAMCache
-    Engine --> TE_Cloud[TradingEdge Cloud (Live Options Scrape)]
-    Engine -. Fallback on Scraper Failure .-> RAMCache
+    subgraph Pipelines["Tier 2: Data Pipelines"]
+        REPO_quant_level_pipeline["quant-level-pipeline"]
+        REPO_unusual_option_flow_pipeline["unusual-option-flow-pipeline"]
+        REPO_ibkr_historical_data_pipeline["ibkr-historical-data-pipeline"]
+        REPO_market_confluence_pipeline["market-confluence-pipeline"]
+        REPO_gexdex_snapshot_pipeline["gexdex-snapshot-pipeline"]
+        REPO_economic_events_pipeline["economic-events-pipeline"]
+        REPO_sec_filings_pipeline["sec-filings-pipeline"]
+    end
+    subgraph Core["Tier 1 & Tier 3: Core & App"]
+        REPO_common_lib["common-lib"]
+        REPO_quant_pwa["quant-pwa :8095, :8096, :8000"]
+    end
+    subgraph DataTier["Data Stores"]
+        DS_timescaledb[("PostgreSQL 16 + TimescaleDB :5435")]
+    end
+    EXT_gemini_api --> REPO_economic_events_pipeline
+    EXT_gemini_api --> REPO_gexdex_snapshot_pipeline
+    EXT_gemini_api --> REPO_quant_pwa
+    EXT_gemini_api --> REPO_unusual_option_flow_pipeline
+    EXT_ibkr_gateway --> REPO_gexdex_snapshot_pipeline
+    EXT_ibkr_gateway --> REPO_ibkr_historical_data_pipeline
+    EXT_ibkr_gateway --> REPO_quant_pwa
+    EXT_ntfy --> REPO_quant_level_pipeline
+    EXT_sec_edgar --> REPO_sec_filings_pipeline
+    EXT_tradingedge --> REPO_gexdex_snapshot_pipeline
+    EXT_tradingedge --> REPO_market_confluence_pipeline
+    EXT_tradingedge --> REPO_quant_level_pipeline
+    EXT_tradingedge --> REPO_unusual_option_flow_pipeline
+    REPO_economic_events_pipeline --> DS_timescaledb
+    REPO_gexdex_snapshot_pipeline --> DS_timescaledb
+    REPO_ibkr_historical_data_pipeline --> DS_timescaledb
+    REPO_market_confluence_pipeline --> DS_timescaledb
+    REPO_quant_level_pipeline --> DS_timescaledb
+    REPO_quant_pwa <--> DS_timescaledb
+    REPO_unusual_option_flow_pipeline --> DS_timescaledb
 ```
+<!-- END:AUTO_TOPOLOGY -->
 
 ---
 
@@ -75,21 +87,13 @@ graph LR
    The Quant System transitioned from Oracle XE (4GB–8GB RAM footprint, high disk I/O) to an ultra-lean PostgreSQL 16 + TimescaleDB container (`quant-db` on host port `5435`, internal port `5432`). This reduced database memory footprint from >6GB to **~250MB (95% memory drop)** while providing sub-2ms query latency via composite B-tree indexes and eliminating temporary UUID staging tables in favor of atomic `ON CONFLICT (pk...) DO UPDATE SET ...` upsert clauses.
 4. **Idempotent Database Persistence & Connection Pooling:**
    All ETL pipelines and the `quant-pwa` Gateway leverage `common_lib.connectors.postgres` with pooled `psycopg 3` connections (`pool_size=5`, `max_overflow=10`, `pool_recycle=1800`, `pool_pre_ping=True`) ensuring fail-safe reconnects and zero connection leakage.
-5. **Asymmetric SSE Payload Separation:**
-   Full 40KB strike distribution arrays are emitted directly to client HTML5 Canvas via `event: tool_ui`, while returning a compact ~150-token quantitative brief to the LLM, cutting token costs by 85%.
-3. **Pluggable Model Context Protocol (MCP):**
-   The Gateway exposes a standardized JSON-RPC MCP hub allowing AI agents to dynamically discover and execute quant tools (`get_gexdex`, `get_market_status`).
-4. **Dynamic Split-Model Router (Router-Worker-Synthesizer Pattern):**
-   The Gateway dynamically classifies incoming prompt complexity and history turns to route to the optimal model tier:
-   - *Tier 1 Fast Worker (`gemini-3.5-flash-lite`):* Handles high-frequency, single-ticker lookups with sub-1.0s tool determination latency.
-   - *Tier 2 Strategic Synthesizer (`gemini-3.7-flash`):* Activated for macro/multi-source queries with a dedicated 512-token Chain-of-Thought thinking budget.
-5. **Asymmetric Payload Separation & Client-Side Canvas Charting:**
-   Visual strike distributions (40KB JSON arrays) are emitted directly to the client's GPU via native `<canvas>` over SSE, while a compact ~150-token quantitative brief is sent to Gemini, slashing token costs by 90% and eliminating LLM hallucination.
-6. **Top 20 RAM Pre-Cache Warmer & Persistent HTTP/2 Pooling:**
+5. **Asymmetric SSE Payload Separation & Client-Side Canvas Charting:**
+   Full 40KB strike distribution arrays are emitted directly to the client's GPU via native HTML5 `<canvas>` over SSE (`event: tool_ui`), while returning a compact ~150-token quantitative brief to Gemini, cutting token costs by 85–90% and eliminating LLM chart hallucination.
+6. **Pluggable Model Context Protocol (MCP):**
+   The Gateway exposes a standardized JSON-RPC/SSE MCP hub allowing AI agents to dynamically discover and execute quant tools (`get_gexdex`, `get_strike_distribution`, `get_market_status`, `get_unusual_flow`).
+7. **Top 20 RAM Pre-Cache Warmer & Persistent HTTP/2 Pooling:**
    A background market-hours asyncio cron pre-warms the 20 most liquid benchmark tickers in RAM every 3 minutes, yielding `0.0ms` responses for >95% of user traffic while persistent HTTP/2 connection pooling reuses TCP sockets for cold scrapes.
-7. **In-Memory Ring Buffer Remote Logging & Distributed Tracing:**
+8. **In-Memory Ring Buffer Remote Logging & Distributed Tracing:**
    Every request is correlated by a unique 6-character trace ID (`tr-xxxxxx`). The Gateway stores the last 200 logs in an in-memory ring buffer accessible via `GET /api/diagnostics/logs`, enabling real-time remote debugging directly from DSM containers without SSH access.
-8. **Pure Client-Side HTML5 Canvas Charting:**
-   Visual strike distributions and dual-sided gamma/delta bars are rendered entirely on the client's GPU via native `<canvas>`, eliminating server-side rendering latency and image transmission bandwidth.
 9. **Rule 5 Strict Completeness Invariant:**
    Guarantees that every ticker requested in a batch query is explicitly accounted for in the output breakdown table with zero dropped rows.

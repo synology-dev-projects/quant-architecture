@@ -1,0 +1,315 @@
+version: 1
+
+repos:
+  quant-architecture:
+    tier: 0
+    kind: meta
+    ci_enabled: false
+    deploy_enabled: false
+    description: "Central living architecture registry, ADRs, generated Feature Map, and master task board."
+  common-lib:
+    tier: 1
+    kind: library
+    ci_enabled: true
+    deploy_enabled: true
+    description: "Shared PostgreSQL/TimescaleDB connectors, canonical SQL schemas, ntfy alerts, and math utilities."
+  quant-level-pipeline:
+    tier: 2
+    kind: pipeline
+    ci_enabled: true
+    deploy_enabled: true
+    description: "Scrapes TradingEdge daily quant support/resistance levels into PostgreSQL."
+  unusual-option-flow-pipeline:
+    tier: 2
+    kind: pipeline
+    ci_enabled: true
+    deploy_enabled: true
+    description: "Ingests institutional unusual options flow prints and premium blocks."
+  ibkr-historical-data-pipeline:
+    tier: 2
+    kind: pipeline
+    ci_enabled: true
+    deploy_enabled: true
+    description: "Extracts historical OHLCV and VWAP bars from Interactive Brokers Gateway."
+  market-confluence-pipeline:
+    tier: 2
+    kind: pipeline
+    ci_enabled: true
+    deploy_enabled: true
+    description: "Computes cross-signal market confluence scores across flow, levels, and exposure."
+  gexdex-snapshot-pipeline:
+    tier: 2
+    kind: pipeline
+    ci_enabled: true
+    deploy_enabled: true
+    description: "Captures closing and intraday dealer GEX/DEX strike ladder snapshots."
+  economic-events-pipeline:
+    tier: 2
+    kind: pipeline
+    ci_enabled: true
+    deploy_enabled: true
+    description: "Ingests macroeconomic calendar events and RAG context feeds."
+  sec-filings-pipeline:
+    tier: 2
+    kind: pipeline
+    ci_enabled: false
+    deploy_enabled: false
+    description: "Ingests SEC 10-K/10-Q filings and material risk factor disclosures (planned/staging)."
+  quant-pwa:
+    tier: 3
+    kind: app
+    ci_enabled: true
+    deploy_enabled: true
+    description: "Mobile-first Quant AI PWA frontend + FastAPI modular monolith gateway, GEX/DEX engine, and MCP server."
+    ports:
+      prod: 8095
+      staging: 8096
+      gateway: 8000
+
+data_stores:
+  timescaledb:
+    engine: "PostgreSQL 16 + TimescaleDB"
+    port: 5435
+    ram_budget: "~250MB"
+    tables:
+      - quant_lvl_data_te
+      - ticker_data_ibkr
+      - ibkr_historical_te
+      - unusual_whales_flow_te
+      - gexdex_snapshots
+      - economic_events
+      - chat_history
+      - ticker_semantic_profiles
+      - pipeline_runs
+      - market_confluence_scores
+      - watchlists
+
+external_sources:
+  tradingedge:
+    kind: scraper
+    auth: session
+  ibkr_gateway:
+    kind: socket
+    port: 4002
+  gemini_api:
+    kind: llm
+    models:
+      - gemini-3.5-flash-lite
+      - gemini-3.7-flash
+  sec_edgar:
+    kind: http_api
+    auth: user_agent
+  ntfy:
+    kind: push_alert
+    auth: topic
+
+infra_routes:
+  - "GET /health"
+  - "GET /api/health"
+  - "GET /metrics"
+  - "GET /api/metrics"
+  - "GET /api/auth/status"
+  - "POST /api/auth/login"
+  - "GET /api/auth/verify"
+  - "GET /api/models"
+  - "GET /api/diagnostics/logs"
+
+features:
+  cockpit_gexdex:
+    name: "Cockpit GEX/DEX Analytics & AI Synthesis"
+    status: prod
+    repos:
+      - quant-pwa
+      - gexdex-snapshot-pipeline
+      - common-lib
+    ui_entry: "quant-pwa/frontend (Cockpit tab, HTML5 Canvas strike ladder & SSE synthesis)"
+    api_routes:
+      - "GET /api/cockpit/data"
+      - "POST /api/cockpit/data"
+      - "GET /api/cockpit/synthesis/stream"
+      - "POST /api/cockpit/synthesis/stream"
+      - "GET /api/v1/gexdex"
+      - "GET /api/v1/gexdex/assistant-summary"
+      - "GET /api/v1/gexdex/chart.png"
+      - "GET /api/v1/gexdex/strikes"
+      - "GET /api/snapshot/status"
+      - "POST /api/snapshot/sync"
+    mcp_tools:
+      - get_gexdex
+      - get_strike_distribution
+    tables:
+      - gexdex_snapshots
+      - chat_history
+    external_sources:
+      - tradingedge
+      - ibkr_gateway
+      - gemini_api
+    adr: "docs/adr/002-in-process-gexdex-monolith.md"
+
+  unusual_options_flow:
+    name: "Unusual Options Flow & Thematic Clusters"
+    status: prod
+    repos:
+      - unusual-option-flow-pipeline
+      - quant-pwa
+      - common-lib
+    ui_entry: "quant-pwa/frontend (Flow tab, aggregate tables, thematic clusters & AI synthesis)"
+    api_routes:
+      - "GET /api/flow/aggregate"
+      - "GET /api/flow/dates"
+      - "GET /api/flow/status"
+      - "GET /api/flow/synthesis/stream"
+      - "POST /api/flow/synthesis/stream"
+      - "GET /api/flow/thematic-clusters"
+      - "POST /api/flow/sync"
+    mcp_tools:
+      - get_unusual_flow
+    tables:
+      - unusual_whales_flow_te
+      - ticker_semantic_profiles
+    external_sources:
+      - tradingedge
+      - gemini_api
+    adr: "docs/adr/003-split-model-router.md"
+
+  quant_levels_terminal:
+    name: "Quant Levels Terminal & SPX Alert Monitor"
+    status: prod
+    repos:
+      - quant-level-pipeline
+      - quant-pwa
+      - common-lib
+    ui_entry: "quant-pwa/frontend (Quant Levels tab, price ladders & alert status)"
+    api_routes:
+      - "GET /api/quant-levels/alerts/recent"
+      - "GET /api/quant-levels/alerts/status"
+      - "POST /api/quant-levels/alerts/test"
+      - "GET /api/quant-levels/candles"
+      - "GET /api/quant-levels/data"
+      - "GET /api/quant-levels/dates"
+      - "POST /api/quant-levels/extract-date"
+      - "GET /api/quant-levels/status"
+      - "POST /api/quant-levels/sync"
+    tables:
+      - quant_lvl_data_te
+      - ibkr_historical_te
+    external_sources:
+      - tradingedge
+      - ntfy
+    adr: "docs/adr/001-timescaledb-migration.md"
+
+  market_overview_candles:
+    name: "Market Overview & IBKR Historical Candlesticks"
+    status: prod
+    repos:
+      - ibkr-historical-data-pipeline
+      - quant-pwa
+      - common-lib
+    ui_entry: "quant-pwa/frontend (Market Overview candlestick & VWAP view)"
+    api_routes:
+      - "GET /api/market/candles"
+    tables:
+      - ibkr_historical_te
+      - ticker_data_ibkr
+    external_sources:
+      - ibkr_gateway
+    adr: "docs/adr/001-timescaledb-migration.md"
+
+  confluence_radar_scanner:
+    name: "Market Confluence Scanner & Radar Table"
+    status: prod
+    repos:
+      - market-confluence-pipeline
+      - quant-pwa
+      - common-lib
+    ui_entry: "quant-pwa/frontend (Radar & Scanner tabs)"
+    api_routes:
+      - "GET /api/radar/dates"
+      - "GET /api/radar/unified-table"
+      - "GET /api/scanner/by-date"
+      - "GET /api/scanner/dates"
+      - "GET /api/scanner/latest"
+    tables:
+      - market_confluence_scores
+      - quant_lvl_data_te
+      - unusual_whales_flow_te
+    external_sources:
+      - tradingedge
+
+  watchlists_live_quotes:
+    name: "Watchlists & Live Quote Polling"
+    status: prod
+    repos:
+      - quant-pwa
+      - common-lib
+    ui_entry: "quant-pwa/frontend (Watchlists tab & live quote ticker strip)"
+    api_routes:
+      - "GET /api/watchlists"
+      - "POST /api/watchlists"
+      - "DELETE /api/watchlists/{watchlist_id}"
+      - "GET /api/watchlists/available-tickers"
+      - "GET /api/watchlists/{watchlist_id}/quotes"
+      - "POST /api/watchlists/{watchlist_id}/tickers"
+      - "DELETE /api/watchlists/{watchlist_id}/tickers/{ticker}"
+    tables:
+      - watchlists
+    external_sources:
+      - ibkr_gateway
+
+  economic_events_macro:
+    name: "Macroeconomic Events Calendar & RAG Context"
+    status: prod
+    repos:
+      - economic-events-pipeline
+      - quant-pwa
+      - common-lib
+    ui_entry: "quant-pwa/frontend (Macro / Economic Events panel)"
+    api_routes:
+      - "GET /api/economic-events"
+      - "GET /api/economic-events/macro"
+      - "GET /api/economic-events/rag-context"
+      - "POST /api/economic-events/sync"
+    tables:
+      - economic_events
+    external_sources:
+      - gemini_api
+
+  pipeline_orchestration_dag:
+    name: "Pipeline Orchestration & DAG Status Console"
+    status: prod
+    repos:
+      - quant-pwa
+      - common-lib
+    ui_entry: "quant-pwa/frontend (Pipeline Telemetry & DAG modal)"
+    api_routes:
+      - "GET /api/pipelines/dag"
+      - "GET /api/pipelines/status"
+      - "POST /api/pipelines/run"
+    tables:
+      - pipeline_runs
+
+  mcp_agent_hub:
+    name: "Polymorphic MCP Server Hub"
+    status: prod
+    repos:
+      - quant-pwa
+    ui_entry: "External MCP Clients (SSE & JSON-RPC POST transport)"
+    api_routes:
+      - "GET /sse"
+      - "POST /sse"
+      - "GET /messages"
+      - "POST /messages"
+    mcp_tools:
+      - get_market_status
+    external_sources:
+      - gemini_api
+
+  sec_filings_ingestion:
+    name: "SEC 10-K/10-Q Material Risk Factor Ingestion"
+    status: planned
+    repos:
+      - sec-filings-pipeline
+      - common-lib
+    ui_entry: "Planned (FEAT-003)"
+    external_sources:
+      - sec_edgar
