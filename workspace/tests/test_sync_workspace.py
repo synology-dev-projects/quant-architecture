@@ -227,3 +227,41 @@ def test_protocol_graph_reset_hooks_sync_push(monkeypatch, tmp_path: Path):
     monkeypatch.setenv("PROTOCOL_TEST_MODE", "1")
     protocol_graph.cmd_reset(mock.Mock(no_sync=False))
     assert calls == []
+
+
+def test_bootstrap_from_mirrored_script_path(tmp_path: Path):
+    """Running quant-architecture/workspace/scripts/sync_workspace.py without --root bootstraps parent root."""
+    remotes = tmp_path / "remotes"
+    pc = tmp_path / "pc"
+    laptop = tmp_path / "laptop"
+    pc.mkdir()
+    laptop.mkdir()
+
+    arch_remote = _init_bare_remote(remotes, "quant-architecture")
+    app_remote = _init_bare_remote(remotes, "demo-app")
+    smap_yaml = "version: 1\nrepos:\n  quant-architecture:\n    tier: 0\n  demo-app:\n    tier: 3\n"
+    _init_working_repo(pc, "quant-architecture", arch_remote, {"system-map.yaml": smap_yaml})
+    _init_working_repo(pc, "demo-app", app_remote, {"main.py": "ok = True\n"})
+    (pc / "HANDOFF.md").write_text("# Bootstrapped Handoff\n", encoding="utf-8")
+    (pc / "scripts").mkdir()
+    (pc / "scripts" / "sync_workspace.py").write_text(
+        (ROOT_DIR / "scripts" / "sync_workspace.py").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+
+    assert sync_workspace.main(["--root", str(pc), "push", "--skip-system-map"]) == 0
+
+    # Simulate fresh laptop: clone only quant-architecture, then invoke mirrored script with NO --root
+    _git(["clone", "-b", "develop2", str(arch_remote), str(laptop / "quant-architecture")], cwd=laptop)
+    mirrored_script = laptop / "quant-architecture" / "workspace" / "scripts" / "sync_workspace.py"
+    res = subprocess.run(
+        [sys.executable, str(mirrored_script), "pull", "--force", "--remote-base", str(remotes)],
+        cwd=str(laptop),
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode == 0, res.stderr
+    assert (laptop / "HANDOFF.md").read_text(encoding="utf-8") == "# Bootstrapped Handoff\n"
+    assert (laptop / "scripts" / "sync_workspace.py").exists()
+    assert (laptop / "demo-app" / "main.py").read_text(encoding="utf-8") == "ok = True\n"
+    assert sync_workspace._parse_repo_names_fallback(smap_yaml) == ["quant-architecture", "demo-app"]

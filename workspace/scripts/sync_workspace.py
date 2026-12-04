@@ -23,7 +23,10 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
-import yaml
+try:
+    import yaml
+except ImportError:
+    yaml = None  # Zero-dependency fallback for fresh-machine bootstrap
 
 # Ensure UTF-8 output on Windows consoles
 if hasattr(sys.stdout, "reconfigure"):
@@ -33,10 +36,22 @@ if hasattr(sys.stdout, "reconfigure"):
     except Exception:
         pass
 
-DEFAULT_ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_REMOTE_BASE = "git@github.com:synology-dev-projects"
 STAMP_FILENAME = ".sync_stamp.json"
 WORKSPACE_MIRROR_SUBDIR = "workspace"
+
+
+def _resolve_default_root() -> Path:
+    script_dir = Path(__file__).resolve().parent
+    if (
+        script_dir.parent.name == WORKSPACE_MIRROR_SUBDIR
+        and script_dir.parent.parent.name == "quant-architecture"
+    ):
+        return script_dir.parent.parent.parent
+    return script_dir.parent
+
+
+DEFAULT_ROOT_DIR = _resolve_default_root()
 
 # Explicit allowlist of root assets mirrored into quant-architecture/workspace/
 MIRROR_FILES: Tuple[str, ...] = (
@@ -131,14 +146,35 @@ def _ahead_behind(repo_dir: Path, branch: str) -> Tuple[int, int]:
         return (0, 0)
 
 
+def _parse_repo_names_fallback(text: str) -> List[str]:
+    """Minimal stdlib parser for top-level keys under `repos:` in system-map.yaml."""
+    repos: List[str] = []
+    in_repos = False
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line.startswith(" "):
+            in_repos = line.strip() == "repos:"
+            continue
+        if in_repos and line.startswith("  ") and not line.startswith("   "):
+            key = line.strip().split(":", 1)[0].strip()
+            if key:
+                repos.append(key)
+    return repos
+
+
 def load_repo_names(root_dir: Path) -> List[str]:
     """Reads canonical repository list from quant-architecture/system-map.yaml."""
     map_path = root_dir / "quant-architecture" / "system-map.yaml"
     if not map_path.exists():
         return ["quant-architecture"]
     try:
-        raw = yaml.safe_load(map_path.read_text(encoding="utf-8")) or {}
-        repos = list((raw.get("repos") or {}).keys())
+        text = map_path.read_text(encoding="utf-8")
+        if yaml is not None:
+            raw = yaml.safe_load(text) or {}
+            repos = list((raw.get("repos") or {}).keys())
+        else:
+            repos = _parse_repo_names_fallback(text)
         if "quant-architecture" not in repos:
             repos.insert(0, "quant-architecture")
         return repos
