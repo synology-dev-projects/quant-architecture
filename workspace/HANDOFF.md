@@ -1,23 +1,42 @@
-# 🧭 Quant System Active Handoff
+# Session Handoff: ENH-004 Automated Multi-Machine Workspace Sync (COMPLETED)
 
-> **Updated:** 2026-12-04T04:34:30Z  
-> **Status:** IDLE (All Tasks Completed & Promoted to Master)  
-> **Active Target Branch:** `develop2` (Protected Sandbox)
+## 1. Ground Truth & State Vector
+- **Workspace Root**: `C:\Coding\VSCode\Quant System`
+- **Active Branch**: `develop2` (Staging) / `master` (Production promoted)
+- **Git Commits**:
+  - `quant-pwa`: `834a297` (`v1.3.1` on `master` + `develop2`, CI 100% green)
+  - `quant-architecture`: `dbdd33a` (`ENH-004` archived + `workspace/` mirror synced on `develop2` & `master`)
+- **Working Tree**: Clean across all synced repos (`sec-filings-pipeline` has 1 pre-existing unpushed local commit on `develop2`)
+- **Protocol Graph State**: `IDLE` (reset after `WF-20261204-043651` prod promotion)
+- **Fleet Version Parity**: `v1.3.1`
+- **Deployment Ports**: Production :8095 | Staging :8096 | IBKR Gateway :4001
 
----
+## 2. Pinned Working Set
+### Target Files (Created / Modified in ENH-004)
+- `scripts/sync_workspace.py:1-385` - Multi-machine `pull` / `push` / `status` CLI with allowlist mirror (`quant-architecture/workspace/`), dirty-repo protection, TTL fast-skip, and zero-dep fresh-laptop bootstrap
+- `tests/test_sync_workspace.py:1-268` - 7 isolated pytest cases (allowlist mirror/prune, `.env` exclusion, dirty-repo skip, TTL fast-skip, PC→Laptop e2e, `protocol_graph` hook isolation, mirrored bootstrap)
+- `quant-pwa/scripts/protocol_graph.py:756-845` - Post-prod and `reset` hooks calling `sync_workspace.py push` (skipped under `PROTOCOL_TEST_MODE` / `--no-sync`)
+- `.agents/skills/handoff/SKILL.md:83-86` - Post-handoff sync push directive
+- `AGENTS.md:74-76` & `GEMINI.md:77-78` - Session-start `sync_workspace.py pull` & `develop2` sync directives
 
-## 1. Accomplishments in This Session
-- **Living System Map, 4-Layer Anti-Drift Guard & Gate A Doc Cleanup (`v1.2.9` → `v1.3.0`):**
-  - **`quant-architecture/system-map.yaml`:** Created the canonical machine-readable system registry covering all 10 git repos, 59 FastAPI routes across 10 vertical features + `infra_routes`, 4 MCP tools, 11 TimescaleDB tables, and 5 external sources.
-  - **`scripts/system_map.py` & `tests/test_system_map.py`:** Built Pydantic v2 schema validation, AST route/MCP discovery (`bootstrap`), deterministic Markdown/Mermaid compiler (`generate` -> `FEATURE_MAP.md` and `<!-- BEGIN:AUTO_TOPOLOGY -->` blocks in `README.md` / `ARCHITECTURE_OVERVIEW.md`), drift checker (`check`), and `load_fleet_config()` executable SSOT loader.
-  - **4-Layer Enforcement:** Wired `system-map.yaml` into `scripts/verify_fleet.py`, `scripts/push_fleet.py` (`[SYSTEM-MAP GATE]` + `quant-architecture` master sync), `quant-pwa/scripts/protocol_graph.py` (`cmd_audit` warn-only, `cmd_promote_prod` hard gate), and `scripts/install_all_hooks.py` (`quant-architecture` pre-commit hook).
-  - **AI Anti-Scanning Wiring & Gate A Cleanup:** Added the `system-map.yaml`-first rule to `GEMINI.md`, `AGENTS.md`, and `.agents/skills/captain-orchestrator/SKILL.md`; consolidated `INFRASTRUCTURE_AND_OPS.md`; archived `MAINTENANCE_COST_AND_MAINTAINABILITY_REVIEW.md`, `DEVOPS_AND_CICD.md`, and `INFRASTRUCTURE_AND_CICD.md`; added 3 starter ADRs in `quant-architecture/docs/adr/`.
-  - **Production Deployment:** Promoted `develop2` -> `master` (`quant-pwa v1.3.0` `4e27c7e`, `quant-architecture` `17b84e4`), verified 100% GREEN across all CI-active repos on `master`, and reset `protocol_graph.py`.
+### Reference Contracts (Read-Only Authority)
+- `quant-architecture/system-map.yaml:1-68` - Canonical repo registry consumed by `sync_workspace.py`
+- `quant-architecture/tasks/BOARD.md:1-91` - Master task board (`ENH-004` moved to `completed/`)
 
-## 2. Scheduled Follow-Up
-- **Gate B Doc Retirement:** After 2 more `promote-prod` cycles confirm `system-map.yaml` + `FEATURE_MAP.md` cover all needs, retire the legacy layer docs (`APIS_AND_GATEWAYS.md`, `DATABASE_AND_DATA_MODELS.md`, `FRONTEND_AND_BOT_APPLICATIONS.md`, `ETL_PIPELINES_AND_INGESTION.md`).
+## 3. Computational Sensors (Verification Commands)
+- **Root Sync & Map Tests**: `pytest -q --tb=short --maxfail=3 tests/` -> `PASS (11 passed)`
+- **Workspace Sync Status**: `python scripts/sync_workspace.py status` -> `PASS (0 drift)`
+- **Secret Scan**: `python scripts/check_secrets.py --all` -> `PASS (0 secrets)`
 
----
+## 4. Negative Knowledge (What Failed & Why)
+- **Dead End 1**: `WORKSPACE_ROOT` inside `quant-pwa/scripts/protocol_graph.py` resolves to `quant-pwa/`, not the parent fleet root -> Use `FLEET_ROOT` when invoking root `scripts/sync_workspace.py`.
+- **Dead End 2**: `quant-pwa/gateway/tests/test_protocol_graph.py` runs `protocol_graph.py reset` under `PROTOCOL_TEST_MODE=1` -> `_run_workspace_sync_push` must skip when `PROTOCOL_TEST_MODE` is set to avoid live git pushes during pytest.
+- **Dead End 3**: Running `quant-architecture/workspace/scripts/sync_workspace.py` on a fresh laptop resolved `Path(__file__).parent.parent` to `quant-architecture/workspace/` -> `_resolve_default_root()` now detects `quant-architecture/workspace/scripts/` and resolves to parent workspace root, with a stdlib YAML fallback.
 
-## 3. Quick Resume Prompt for Fresh Session
-"Living system-map.yaml, auto-generated FEATURE_MAP.md, 4-layer deployment drift gates, and Gate A doc cleanup are deployed 100% green to production (v1.3.0); what would you like to work on next?"
+## 5. Cold-Start Execution Sequence
+1. **Sync Workspace**: Run `python scripts/sync_workspace.py pull` (auto-fast-skips if synced within 5m).
+2. **Inspect Backlog**: Read `quant-architecture/tasks/BOARD.md` to pick the next active ticket (`ENH-001`, `FEAT-001`, or `BUG-001`).
+3. **Start Workflow**: Run `python scripts/protocol_graph.py start --type <feature|bug> --name "<slug>"`.
+
+## 6. 1-Sentence Resume Prompt
+> "Sync workspace with `python scripts/sync_workspace.py pull`, review `HANDOFF.md` and `quant-architecture/tasks/BOARD.md`, and pick up the next active priority ticket."
