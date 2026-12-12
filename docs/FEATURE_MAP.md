@@ -57,7 +57,7 @@ graph LR
 
 | Feature | Status | Repos | APIs / MCP | Tables | External Sources | ADR |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| **Cockpit GEX/DEX Analytics & AI Synthesis** (`cockpit_gexdex`) | `prod` | `quant-pwa`, `gexdex-snapshot-pipeline`, `common-lib` | 10 REST / 2 MCP | `gexdex_snapshots`, `chat_history` | tradingedge, ibkr_gateway, gemini_api | [ADR](adr/002-in-process-gexdex-monolith.md) |
+| **Cockpit GEX/DEX Analytics & AI Synthesis** (`cockpit_gexdex`) | `prod` | `quant-pwa`, `gexdex-snapshot-pipeline`, `common-lib` | 10 REST / 2 MCP | `gexdex_snapshots`, `ibkr_option_chain_cache`, `chat_history` | tradingedge, ibkr_gateway, gemini_api | [ADR](adr/002-in-process-gexdex-monolith.md) |
 | **Unusual Options Flow & Thematic Clusters** (`unusual_options_flow`) | `prod` | `unusual-option-flow-pipeline`, `quant-pwa`, `common-lib` | 7 REST / 1 MCP | `unusual_whales_flow_te`, `ticker_semantic_profiles` | tradingedge, gemini_api | [ADR](adr/003-split-model-router.md) |
 | **Quant Levels Terminal & SPX Alert Monitor** (`quant_levels_terminal`) | `prod` | `quant-level-pipeline`, `quant-pwa`, `common-lib` | 9 REST | `quant_lvl_data_te`, `ibkr_historical_te` | tradingedge, ntfy | [ADR](adr/001-timescaledb-migration.md) |
 | **Market Overview & IBKR Historical Candlesticks** (`market_overview_candles`) | `prod` | `ibkr-historical-data-pipeline`, `quant-pwa`, `common-lib` | 1 REST | `ibkr_historical_te`, `ticker_data_ibkr` | ibkr_gateway | [ADR](adr/001-timescaledb-migration.md) |
@@ -74,10 +74,17 @@ graph LR
 - **Status:** `prod`
 - **UI Entry:** quant-pwa/frontend (Cockpit tab, HTML5 Canvas strike ladder & SSE synthesis)
 - **Repos:** `quant-pwa`, `gexdex-snapshot-pipeline`, `common-lib`
+- **Entry Files:** `quant-pwa/gateway/app/engine/service.py`, `quant-pwa/gateway/app/engine/ibkr_cache_warmer.py`, `quant-pwa/gateway/app/routers/cockpit.py`, `common-lib/common_lib/extractors/ibkr_gexdex.py`, `common-lib/common_lib/connectors/cboe_oi.py`
 - **REST Routes:** `GET /api/cockpit/data`, `POST /api/cockpit/data`, `GET /api/cockpit/synthesis/stream`, `POST /api/cockpit/synthesis/stream`, `GET /api/v1/gexdex`, `GET /api/v1/gexdex/assistant-summary`, `GET /api/v1/gexdex/chart.png`, `GET /api/v1/gexdex/strikes`, `GET /api/snapshot/status`, `POST /api/snapshot/sync`
 - **MCP Tools:** `get_gexdex`, `get_strike_distribution`
-- **Tables:** `gexdex_snapshots`, `chat_history`
+- **Tables:** `gexdex_snapshots`, `ibkr_option_chain_cache`, `chat_history`
 - **External Sources:** `tradingedge`, `ibkr_gateway`, `gemini_api`
+- **Invariants:**
+  - IBKR Gateway (:4001) is primary; CBOE HTTP 403 fast-skips for 15m.
+  - GEX uses 1%-move scaling (x 0.01) across both Live IBKR and After-Hours Dynamic BSM.
+  - call_put_ratio = total_call_dex / total_put_dex (Dollar Delta ratio).
+  - Pull 100% of 0-60 DTE expirations (accuracy over speed); 3:50 PM ET warmer snapshots watchlist daily.
+  - Outside RTH, prefer ibkr_option_chain_cache (<50ms) over t.close IV inversion; never overwrite RTH cache off-hours.
 - **Decision Record:** [docs/adr/002-in-process-gexdex-monolith.md](adr/002-in-process-gexdex-monolith.md)
 
 ### Unusual Options Flow & Thematic Clusters (`unusual_options_flow`)

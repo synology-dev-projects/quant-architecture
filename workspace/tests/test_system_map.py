@@ -155,3 +155,26 @@ def test_load_fleet_config_live_workspace():
     assert "quant-pwa" in cfg["tier_3"]
     assert "economic-events-pipeline" in cfg["tier_2"]
     assert "quant-architecture" not in cfg["fleet_repos"]
+
+
+def test_entry_files_and_invariants_rendering_and_drift(tmp_path: Path):
+    ws = _make_mini_workspace(tmp_path)
+    smap_path = ws / "quant-architecture" / "system-map.yaml"
+    raw = yaml.safe_load(smap_path.read_text(encoding="utf-8"))
+    raw["features"]["demo_feature"]["entry_files"] = [
+        "quant-pwa/gateway/app/routers/demo.py",
+        "quant-pwa/gateway/app/missing_file.py",
+    ]
+    raw["features"]["demo_feature"]["invariants"] = [f"Invariant {i}" for i in range(8)]
+    smap_path.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+
+    sm.generate_docs(ws)
+    fmap_text = (ws / "quant-architecture" / "docs" / "FEATURE_MAP.md").read_text(encoding="utf-8")
+    assert "**Entry Files:**" in fmap_text
+    assert "`quant-pwa/gateway/app/routers/demo.py`" in fmap_text
+    assert "**Invariants:**" in fmap_text
+    assert "  - Invariant 0" in fmap_text
+
+    errors, warnings = sm.check_drift(ws)
+    assert any("missing_file.py" in e for e in errors)
+    assert any("8 invariants" in w for w in warnings)

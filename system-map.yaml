@@ -83,6 +83,8 @@ data_stores:
       - pipeline_runs
       - market_confluence_scores
       - watchlists
+      - quant_watchlist_tickers
+      - ibkr_option_chain_cache
 
 external_sources:
   tradingedge:
@@ -90,7 +92,7 @@ external_sources:
     auth: session
   ibkr_gateway:
     kind: socket
-    port: 4002
+    port: 4001
   gemini_api:
     kind: llm
     models:
@@ -123,6 +125,12 @@ features:
       - gexdex-snapshot-pipeline
       - common-lib
     ui_entry: "quant-pwa/frontend (Cockpit tab, HTML5 Canvas strike ladder & SSE synthesis)"
+    entry_files:
+      - quant-pwa/gateway/app/engine/service.py
+      - quant-pwa/gateway/app/engine/ibkr_cache_warmer.py
+      - quant-pwa/gateway/app/routers/cockpit.py
+      - common-lib/common_lib/extractors/ibkr_gexdex.py
+      - common-lib/common_lib/connectors/cboe_oi.py
     api_routes:
       - "GET /api/cockpit/data"
       - "POST /api/cockpit/data"
@@ -139,11 +147,18 @@ features:
       - get_strike_distribution
     tables:
       - gexdex_snapshots
+      - ibkr_option_chain_cache
       - chat_history
     external_sources:
       - tradingedge
       - ibkr_gateway
       - gemini_api
+    invariants:
+      - "IBKR Gateway (:4001) is primary; CBOE HTTP 403 fast-skips for 15m."
+      - "GEX uses 1%-move scaling (x 0.01) across both Live IBKR and After-Hours Dynamic BSM."
+      - "call_put_ratio = total_call_dex / total_put_dex (Dollar Delta ratio)."
+      - "Pull 100% of 0-60 DTE expirations (accuracy over speed); 3:50 PM ET warmer snapshots watchlist daily."
+      - "Outside RTH, prefer ibkr_option_chain_cache (<50ms) over t.close IV inversion; never overwrite RTH cache off-hours."
     adr: "docs/adr/002-in-process-gexdex-monolith.md"
 
   unusual_options_flow:

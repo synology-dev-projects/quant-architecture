@@ -72,10 +72,12 @@ class FeatureEntry(BaseModel):
     status: Literal["prod", "staging", "planned", "deprecated"] = "prod"
     repos: List[str] = Field(default_factory=list)
     ui_entry: str = ""
+    entry_files: List[str] = Field(default_factory=list)
     api_routes: List[str] = Field(default_factory=list)
     mcp_tools: List[str] = Field(default_factory=list)
     tables: List[str] = Field(default_factory=list)
     external_sources: List[str] = Field(default_factory=list)
+    invariants: List[str] = Field(default_factory=list)
     adr: Optional[str] = None
 
 
@@ -374,6 +376,8 @@ def render_feature_map_md(smap: SystemMap) -> str:
             lines.append(f"- **UI Entry:** {feat.ui_entry}")
         if feat.repos:
             lines.append("- **Repos:** " + ", ".join(f"`{r}`" for r in feat.repos))
+        if feat.entry_files:
+            lines.append("- **Entry Files:** " + ", ".join(f"`{f}`" for f in feat.entry_files))
         if feat.api_routes:
             lines.append("- **REST Routes:** " + ", ".join(f"`{r}`" for r in feat.api_routes))
         if feat.mcp_tools:
@@ -382,6 +386,10 @@ def render_feature_map_md(smap: SystemMap) -> str:
             lines.append("- **Tables:** " + ", ".join(f"`{t}`" for t in feat.tables))
         if feat.external_sources:
             lines.append("- **External Sources:** " + ", ".join(f"`{s}`" for s in feat.external_sources))
+        if feat.invariants:
+            lines.append("- **Invariants:**")
+            for inv in feat.invariants:
+                lines.append(f"  - {inv}")
         if feat.adr:
             lines.append(f"- **Decision Record:** [{feat.adr}]({feat.adr.replace('docs/', '')})")
         lines.append("")
@@ -463,6 +471,14 @@ def check_drift(root_dir: Path = ROOT_DIR, schema_only: bool = False) -> Tuple[L
         for tbl in feat.tables:
             if tbl.lower() not in all_store_tables:
                 errors.append(f"Feature '{fkey}' references table '{tbl}' not listed in data_stores")
+        if len(feat.invariants) > 7:
+            warnings.append(f"Feature '{fkey}' has {len(feat.invariants)} invariants (recommended max: 7)")
+        if len(feat.entry_files) > 6:
+            warnings.append(f"Feature '{fkey}' has {len(feat.entry_files)} entry_files (recommended max: 6)")
+        if not schema_only:
+            for rel_path in feat.entry_files:
+                if not (root_dir / rel_path).exists():
+                    errors.append(f"Feature '{fkey}' entry_file not found on disk: '{rel_path}'")
 
     # Generated artifact freshness check
     docs_dir = root_dir / "quant-architecture" / "docs"
