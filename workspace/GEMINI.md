@@ -19,6 +19,7 @@
 - **Mandatory Bug In-Situ Reproduction & Symmetric Verification Gate (HARD INVARIANT):** When resolving bugs, agents are **strictly forbidden from modifying application source code** until an isolated reproduction test (`tests/test_reproduce_<issue>.py`) is written and executed to produce a verified **RED (failing)** result (`protocol_graph.py red --test <path>`). After applying the minimal fix, re-run that exact test to verify **GREEN (passing)** (`protocol_graph.py green`) before running the regression suite.
 - **Mandatory Chrome DevTools UI Verification Gate (HARD INVARIANT):** Whenever the frontend UI (HTML, CSS, JavaScript, components, views, modals, PWA assets) is modified or created, the agent **MUST use Chrome DevTools MCP tools** (`navigate_page`, `take_screenshot`, `evaluate_script`, `click`, etc.) to visually inspect and functionally verify the live UI in a real browser session before declaring work ready for staging.
 - **Zero-Lost Bugs Invariant (MANDATORY):** Any defect, bug, regression, or technical debt item identified that is NOT immediately fixed in the active turn MUST be logged immediately into `quant-architecture/tasks/BOARD.md` under `tasks/bugs/active/` or `tasks/enhancements/active/`.
+- **NAS SSH Access:** Use `ssh synology` (`~/.ssh/config` -> `rachardv@192.168.1.68`, key `id_ed25519_synology`) to inspect Synology NAS files, container scripts, and logs directly.
 
 ---
 
