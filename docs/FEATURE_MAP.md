@@ -87,6 +87,7 @@ graph LR
   - Outside RTH, prefer ibkr_option_chain_cache (<50ms) over t.close IV inversion; never overwrite RTH cache off-hours.
   - RequestTelemetry tracks a 20-request in-memory moving window of IBKR GEX/DEX stage timings at GET /api/diagnostics/telemetry.
   - IBKR GEX/DEX extractor uses daily conId cache, batch_size=80, 90% quorum / 0.8s stall early-exit, and chunk-1 fail-fast.
+  - RTH requests serve ibkr_option_chain_cache via SWR (<150ms) with async refresh and DB-seeded conIds.
 - **Decision Record:** [docs/adr/002-in-process-gexdex-monolith.md](adr/002-in-process-gexdex-monolith.md)
 
 ### Unusual Options Flow & Thematic Clusters (`unusual_options_flow`)
