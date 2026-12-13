@@ -1,30 +1,33 @@
-# Session Handoff: Cockpit IBKR 60-DTE GEX/DEX & Off-Hours Cache Warmer (COMPLETED)
+# Session Handoff: Reusable Request Telemetry Module & IBKR GEX/DEX Stage Instrumentation (COMPLETED)
 
 ## 1. Ground Truth & State Vector
 - **Workspace Root**: `C:\Users\racha\OneDrive\Documents\Quant System`
 - **Active Branch**: `develop2` (Staging) / `master` (Production promoted)
 - **Git Commits**:
-  - `common-lib`: `aa9959a` (`master` + `develop2`, CI 100% green)
-  - `quant-pwa`: `3fae5b0` (`master` + `develop2`, CI 100% green, live on `:8095`)
-- **Protocol Graph State**: `IDLE` (reset after `WF-20261212-074218` prod promotion)
-- **Deployment Ports**: Production :8095 | Staging :8096 | IBKR Gateway :4001 | VNC :5900
+  - `common-lib`: `29918e4` (`master` + `develop2`, CI 100% green)
+  - `quant-pwa`: `a7802bb` (`master` + `develop2`, CI 100% green, live on `:8095`)
+  - `quant-architecture`: `5696711` (`master` + `develop2`, `system-map.yaml` + `FEATURE_MAP.md` synced)
+- **Protocol Graph State**: `IDLE` (reset after `WF-20261213-004526` prod promotion)
+- **Deployment Ports**: Production `:8095` (`health=200`, `telemetry=401`) | Staging `:8096` (`health=200`, `telemetry=401`) | IBKR Gateway `:4001`
 
 ## 2. Pinned Working Set (Modified / Created)
-- `common-lib/common_lib/connectors/cboe_oi.py` - Upgraded non-200 HTTP logs to `WARNING`, added 15m `HTTP 403` cooldown, guarded `tenacity` import.
-- `common-lib/common_lib/extractors/ibkr_gexdex.py` - Multi-tick IBKR Greeks fallback (`modelGreeks` -> `lastGreeks` -> `bidGreeks` -> `askGreeks`), pure-Python BSM IV solver from option close, `spot_override`, `allow_partial_greeks`, `use_cboe`, `prefer_standard_fridays`, `return_contracts`, and OI + settlement close early-exit.
-- `quant-pwa/gateway/app/engine/service.py` - Live IBKR Gateway 60-DTE extraction (`max_expirations=30`, `batch_timeout=4.5s`, lazy `ib_async`, clientId retry pool, `finally: ib.disconnect()`), unified `× 0.01` 1%-move GEX units, aligned `call_put_ratio` (`total_call_dex / total_put_dex`), TimescaleDB `ibkr_option_chain_cache` persistence, and off-hours DB-first Dynamic BSM priority (`_is_rth_options_open()`).
-- `quant-pwa/gateway/app/engine/ibkr_cache_warmer.py` & `quant-pwa/gateway/app/main.py` - Daily `15:50–15:58 ET` background cache warmer for `quant_watchlist_tickers` + `("SPY", "QQQ", "SPX", "NVDA")`.
-- `quant-pwa/gateway/tests/test_reproduce_ibkr_cockpit_gexdex.py` & `test_ibkr_offhours_cache_warmer.py` - Reproduction & unit test coverage.
-- `GEMINI.md` - Added `ssh synology` NAS SSH access directive.
+- `common-lib/common_lib/utility/request_telemetry.py` - Standalone, thread-safe `TelemetryStore(maxlen=20)` moving window, `RequestTelemetry` stage context manager, structured `[TELEMETRY]` log emitter, and moving-window summary (`avg`, `p50`, `p95`, `max`, per-stage `pct_of_total`).
+- `common-lib/common_lib/extractors/ibkr_gexdex.py` - Instrumented `fetch_gex_dex_payload(..., telemetry=None)` across `ibkr_cboe_prefetch`, `ibkr_spot`, `ibkr_chain_params`, `ibkr_qualify`, `ibkr_stream_subscribe`, `ibkr_stream_poll`, `ibkr_stream_cancel`, `ibkr_gex_calc`, plus chunk/contract metadata.
+- `common-lib/tests/test_request_telemetry.py` - 5 unit tests covering 20-request eviction, stage accumulation, exception safety, summary stats, thread safety, and mocked IBKR extractor instrumentation.
+- `quant-pwa/gateway/app/engine/service.py` - Instrumented `get_ibkr_strike_distribution` and `_fetch_ibkr_gateway_strike_distribution` (`memory_cache_lookup`, `cboe_fetch`, `cboe_bsm_build`, `db_cache_offhours`, `ibkr_connect`, `ibkr_db_save`, `db_cache_fallback`).
+- `quant-pwa/gateway/app/main.py` - Exposed authenticated `GET /api/diagnostics/telemetry?operation=ibkr_gexdex&limit=20`.
+- `quant-pwa/gateway/tests/test_request_telemetry_api.py` - API & service integration tests.
+- `quant-architecture/system-map.yaml` - Registered `GET /api/diagnostics/telemetry` and `request_telemetry.py`.
 
 ## 3. Computational Sensors (Verification Commands)
-- **IBKR Unit Tests**: `$env:PYTHONPATH="quant-pwa\gateway;common-lib"; pytest -q --tb=short quant-pwa/gateway/tests/test_ibkr_offhours_cache_warmer.py quant-pwa/gateway/tests/test_reproduce_ibkr_cockpit_gexdex.py quant-pwa/gateway/tests/test_reproduce_ibkr_fallback.py` -> `PASS (7 passed)`
-- **Fleet CI (`master`)**: `python quant-pwa/scripts/verify_fleet.py --branch master` -> `PASS (8/8 green)`
+- **Common-Lib Telemetry Tests**: `pytest common-lib/tests/test_request_telemetry.py -q --tb=short --maxfail=3` -> `PASS (5 passed)`
+- **Fleet CI (`develop2` & `master`)**: `quant-pwa` (`a7802bb`) + `common-lib` (`29918e4`) -> `PASS (100% green)`
+- **Live Production Probe**: `http://192.168.1.68:8095/api/health` (`200`) & `/api/diagnostics/telemetry` (`401` auth-protected)
 - **Secret Scan**: `python scripts/check_secrets.py --all` -> `PASS (0 secrets)`
 
 ## 4. Negative Knowledge (What Failed & Why)
-- **Dead End 1**: `cdn.cboe.com` returns `HTTP 403` (`Server: cloudflare`) -> Fast-skipped via 15m cooldown; IBKR Gateway (`192.168.1.68:4001`) is primary source.
-- **Dead End 2**: IBKR Gateway returns `modelGreeks=None` on weekends -> Solved via `ibkr_option_chain_cache` off-hours DB-first priority + 3:50 PM ET daily warmer, with pure-Python `t.close` IV inversion as fallback for uncached tickers.
+- **Host Python Environment**: Host Windows ARM64 Python does not have `fastapi` installed, so FastAPI `TestClient` suites execute in Docker/GitHub Actions CI rather than directly on the Windows host.
+- **Synology SSH Docker Socket**: `ssh synology "docker ps"` returns `permission denied` on `/var/run/docker.sock` (non-root user); use HTTP diagnostics endpoints (`/api/diagnostics/logs`, `/api/diagnostics/telemetry`) for runtime inspection.
 
 ## 5. 1-Sentence Resume Prompt
-> "Sync workspace with `python scripts/sync_workspace.py pull`, review `HANDOFF.md` and `quant-architecture/tasks/BOARD.md`, and pick up the next active priority ticket."
+> "Sync workspace with `python scripts/sync_workspace.py pull`, review `HANDOFF.md`, inspect live `GET /api/diagnostics/telemetry?operation=ibkr_gexdex` timings from `:8095`, and optimize the dominant IBKR GEX/DEX latency bottleneck."
