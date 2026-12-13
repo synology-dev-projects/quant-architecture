@@ -1,33 +1,33 @@
-# Session Handoff: Reusable Request Telemetry Module & IBKR GEX/DEX Stage Instrumentation (COMPLETED)
+# Session Handoff: IBKR GEX/DEX Telemetry & Latency Optimization (COMPLETED)
 
 ## 1. Ground Truth & State Vector
 - **Workspace Root**: `C:\Users\racha\OneDrive\Documents\Quant System`
 - **Active Branch**: `develop2` (Staging) / `master` (Production promoted)
 - **Git Commits**:
-  - `common-lib`: `29918e4` (`master` + `develop2`, CI 100% green)
-  - `quant-pwa`: `a7802bb` (`master` + `develop2`, CI 100% green, live on `:8095`)
-  - `quant-architecture`: `5696711` (`master` + `develop2`, `system-map.yaml` + `FEATURE_MAP.md` synced)
-- **Protocol Graph State**: `IDLE` (reset after `WF-20261213-004526` prod promotion)
+  - `common-lib`: `cbf097b` (`master` + `develop2`, CI 100% green)
+  - `quant-pwa`: `efa72a1` (`master` + `develop2`, CI 100% green, live on `:8095`)
+- **Protocol Graph State**: `IDLE` (reset after `WF-20261213-011337` prod promotion)
 - **Deployment Ports**: Production `:8095` (`health=200`, `telemetry=401`) | Staging `:8096` (`health=200`, `telemetry=401`) | IBKR Gateway `:4001`
 
 ## 2. Pinned Working Set (Modified / Created)
-- `common-lib/common_lib/utility/request_telemetry.py` - Standalone, thread-safe `TelemetryStore(maxlen=20)` moving window, `RequestTelemetry` stage context manager, structured `[TELEMETRY]` log emitter, and moving-window summary (`avg`, `p50`, `p95`, `max`, per-stage `pct_of_total`).
-- `common-lib/common_lib/extractors/ibkr_gexdex.py` - Instrumented `fetch_gex_dex_payload(..., telemetry=None)` across `ibkr_cboe_prefetch`, `ibkr_spot`, `ibkr_chain_params`, `ibkr_qualify`, `ibkr_stream_subscribe`, `ibkr_stream_poll`, `ibkr_stream_cancel`, `ibkr_gex_calc`, plus chunk/contract metadata.
-- `common-lib/tests/test_request_telemetry.py` - 5 unit tests covering 20-request eviction, stage accumulation, exception safety, summary stats, thread safety, and mocked IBKR extractor instrumentation.
-- `quant-pwa/gateway/app/engine/service.py` - Instrumented `get_ibkr_strike_distribution` and `_fetch_ibkr_gateway_strike_distribution` (`memory_cache_lookup`, `cboe_fetch`, `cboe_bsm_build`, `db_cache_offhours`, `ibkr_connect`, `ibkr_db_save`, `db_cache_fallback`).
-- `quant-pwa/gateway/app/main.py` - Exposed authenticated `GET /api/diagnostics/telemetry?operation=ibkr_gexdex&limit=20`.
-- `quant-pwa/gateway/tests/test_request_telemetry_api.py` - API & service integration tests.
-- `quant-architecture/system-map.yaml` - Registered `GET /api/diagnostics/telemetry` and `request_telemetry.py`.
+- `common-lib/common_lib/utility/request_telemetry.py` - Standalone, thread-safe `TelemetryStore(maxlen=20)` moving window, `RequestTelemetry` stage context manager, structured `[TELEMETRY]` log emitter, and aggregate bottleneck summary (`avg`, `p50`, `p95`, `max`, per-stage `pct_of_total`).
+- `common-lib/common_lib/extractors/ibkr_gexdex.py` - Stage instrumentation + daily thread-safe `conId` positive/negative cache (`clear_conid_cache()`), `batch_size=80`, `early_exit_quorum=0.90` + `stall_timeout=0.8s`, `fail_fast_empty_chunk=True`, and `0.6s` `ibkr_spot` fast exit when `spot_override` is present.
+- `common-lib/tests/test_request_telemetry.py` & `test_ibkr_gexdex_optimizations.py` - 9 unit tests covering telemetry moving window and all latency optimizations.
+- `quant-pwa/gateway/app/engine/service.py` & `quant-pwa/gateway/app/main.py` - Wired `RequestTelemetry` into `get_ibkr_strike_distribution` / `_fetch_ibkr_gateway_strike_distribution` (`batch_size=80`), exposed authenticated `GET /api/diagnostics/telemetry`.
+- `quant-architecture/system-map.yaml` - Documented `/api/diagnostics/telemetry`, `request_telemetry.py`, and IBKR GEX/DEX latency invariants.
 
 ## 3. Computational Sensors (Verification Commands)
-- **Common-Lib Telemetry Tests**: `pytest common-lib/tests/test_request_telemetry.py -q --tb=short --maxfail=3` -> `PASS (5 passed)`
-- **Fleet CI (`develop2` & `master`)**: `quant-pwa` (`a7802bb`) + `common-lib` (`29918e4`) -> `PASS (100% green)`
-- **Live Production Probe**: `http://192.168.1.68:8095/api/health` (`200`) & `/api/diagnostics/telemetry` (`401` auth-protected)
+- **Common-Lib Telemetry & Optimization Tests**: `pytest common-lib/tests/test_ibkr_gexdex_optimizations.py common-lib/tests/test_request_telemetry.py -q --tb=short --maxfail=3` -> `PASS (9 passed)`
+- **Live Staging `:8096` Before/After Benchmark (`force_refresh=True`)**:
+  - `AMD` cold `conId`: `105,665 ms` -> `36,189 ms` (**2.9x faster**)
+  - `AMD` warm `conId`: `105,665 ms` -> `10,633 ms` (**9.9x faster**; `ibkr_qualify` `24,140 ms` -> `4.9 ms`)
+  - `PLTR` cold `conId`: `62,822 ms` -> `22,880 ms` (**2.7x faster**)
+- **Live Production Probe (`:8095`)**: `GET /api/health` (`200`) & `GET /api/diagnostics/telemetry` (`401` auth-protected)
 - **Secret Scan**: `python scripts/check_secrets.py --all` -> `PASS (0 secrets)`
 
 ## 4. Negative Knowledge (What Failed & Why)
-- **Host Python Environment**: Host Windows ARM64 Python does not have `fastapi` installed, so FastAPI `TestClient` suites execute in Docker/GitHub Actions CI rather than directly on the Windows host.
-- **Synology SSH Docker Socket**: `ssh synology "docker ps"` returns `permission denied` on `/var/run/docker.sock` (non-root user); use HTTP diagnostics endpoints (`/api/diagnostics/logs`, `/api/diagnostics/telemetry`) for runtime inspection.
+- **Host Python Environment**: Host Windows ARM64 Python lacks `fastapi`, so FastAPI `TestClient` suites run in Docker/GitHub Actions CI.
+- **Off-Hours IBKR Feed**: Outside RTH/weekends when IBKR returns 0 OI/Greeks ticks, `fail_fast_empty_chunk=True` now aborts after chunk 1 (`~4.6s`) instead of polling all chunks (`~55s`).
 
 ## 5. 1-Sentence Resume Prompt
-> "Sync workspace with `python scripts/sync_workspace.py pull`, review `HANDOFF.md`, inspect live `GET /api/diagnostics/telemetry?operation=ibkr_gexdex` timings from `:8095`, and optimize the dominant IBKR GEX/DEX latency bottleneck."
+> "Sync workspace with `python scripts/sync_workspace.py pull`, review `HANDOFF.md` and `quant-architecture/tasks/BOARD.md`, and pick up the next active priority ticket."
