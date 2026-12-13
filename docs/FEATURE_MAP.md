@@ -74,7 +74,7 @@ graph LR
 - **Status:** `prod`
 - **UI Entry:** quant-pwa/frontend (Cockpit tab, HTML5 Canvas strike ladder & SSE synthesis)
 - **Repos:** `quant-pwa`, `gexdex-snapshot-pipeline`, `common-lib`
-- **Entry Files:** `quant-pwa/gateway/app/engine/service.py`, `quant-pwa/gateway/app/engine/ibkr_cache_warmer.py`, `quant-pwa/gateway/app/routers/cockpit.py`, `common-lib/common_lib/extractors/ibkr_gexdex.py`, `common-lib/common_lib/connectors/cboe_oi.py`
+- **Entry Files:** `quant-pwa/gateway/app/engine/service.py`, `quant-pwa/gateway/app/engine/ibkr_cache_warmer.py`, `quant-pwa/gateway/app/routers/cockpit.py`, `common-lib/common_lib/extractors/ibkr_gexdex.py`, `common-lib/common_lib/utility/request_telemetry.py`, `common-lib/common_lib/connectors/cboe_oi.py`
 - **REST Routes:** `GET /api/cockpit/data`, `POST /api/cockpit/data`, `GET /api/cockpit/synthesis/stream`, `POST /api/cockpit/synthesis/stream`, `GET /api/v1/gexdex`, `GET /api/v1/gexdex/assistant-summary`, `GET /api/v1/gexdex/chart.png`, `GET /api/v1/gexdex/strikes`, `GET /api/snapshot/status`, `POST /api/snapshot/sync`
 - **MCP Tools:** `get_gexdex`, `get_strike_distribution`
 - **Tables:** `gexdex_snapshots`, `ibkr_option_chain_cache`, `chat_history`
@@ -85,6 +85,7 @@ graph LR
   - call_put_ratio = total_call_dex / total_put_dex (Dollar Delta ratio).
   - Pull 100% of 0-60 DTE expirations (accuracy over speed); 3:50 PM ET warmer snapshots watchlist daily.
   - Outside RTH, prefer ibkr_option_chain_cache (<50ms) over t.close IV inversion; never overwrite RTH cache off-hours.
+  - RequestTelemetry tracks a 20-request in-memory moving window of IBKR GEX/DEX stage timings at GET /api/diagnostics/telemetry.
 - **Decision Record:** [docs/adr/002-in-process-gexdex-monolith.md](adr/002-in-process-gexdex-monolith.md)
 
 ### Unusual Options Flow & Thematic Clusters (`unusual_options_flow`)

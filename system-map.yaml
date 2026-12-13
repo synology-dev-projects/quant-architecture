@@ -115,6 +115,7 @@ infra_routes:
   - "GET /api/auth/verify"
   - "GET /api/models"
   - "GET /api/diagnostics/logs"
+  - "GET /api/diagnostics/telemetry"
 
 features:
   cockpit_gexdex:
@@ -130,6 +131,7 @@ features:
       - quant-pwa/gateway/app/engine/ibkr_cache_warmer.py
       - quant-pwa/gateway/app/routers/cockpit.py
       - common-lib/common_lib/extractors/ibkr_gexdex.py
+      - common-lib/common_lib/utility/request_telemetry.py
       - common-lib/common_lib/connectors/cboe_oi.py
     api_routes:
       - "GET /api/cockpit/data"
@@ -159,6 +161,7 @@ features:
       - "call_put_ratio = total_call_dex / total_put_dex (Dollar Delta ratio)."
       - "Pull 100% of 0-60 DTE expirations (accuracy over speed); 3:50 PM ET warmer snapshots watchlist daily."
       - "Outside RTH, prefer ibkr_option_chain_cache (<50ms) over t.close IV inversion; never overwrite RTH cache off-hours."
+      - "RequestTelemetry tracks a 20-request in-memory moving window of IBKR GEX/DEX stage timings at GET /api/diagnostics/telemetry."
     adr: "docs/adr/002-in-process-gexdex-monolith.md"
 
   unusual_options_flow:
