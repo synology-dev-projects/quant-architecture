@@ -76,6 +76,7 @@ data_stores:
       - ticker_data_ibkr
       - ibkr_historical_te
       - unusual_whales_flow_te
+      - unusual_oi_changes_te
       - gexdex_snapshots
       - economic_events
       - chat_history
@@ -176,6 +177,7 @@ features:
     ui_entry: "quant-pwa/frontend (Flow tab, aggregate tables, thematic clusters & AI synthesis)"
     api_routes:
       - "GET /api/flow/aggregate"
+      - "GET /api/flow/daily-tape"
       - "GET /api/flow/dates"
       - "GET /api/flow/status"
       - "GET /api/flow/synthesis/stream"
@@ -186,6 +188,7 @@ features:
       - get_unusual_flow
     tables:
       - unusual_whales_flow_te
+      - unusual_oi_changes_te
       - ticker_semantic_profiles
     external_sources:
       - tradingedge
@@ -253,6 +256,7 @@ features:
       - market_confluence_scores
       - quant_lvl_data_te
       - unusual_whales_flow_te
+      - unusual_oi_changes_te
     external_sources:
       - tradingedge
 

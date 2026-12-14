@@ -58,10 +58,10 @@ graph LR
 | Feature | Status | Repos | APIs / MCP | Tables | External Sources | ADR |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
 | **Cockpit GEX/DEX Analytics & AI Synthesis** (`cockpit_gexdex`) | `prod` | `quant-pwa`, `gexdex-snapshot-pipeline`, `common-lib` | 10 REST / 2 MCP | `gexdex_snapshots`, `ibkr_option_chain_cache`, `chat_history` | tradingedge, ibkr_gateway, gemini_api | [ADR](adr/002-in-process-gexdex-monolith.md) |
-| **Unusual Options Flow & Thematic Clusters** (`unusual_options_flow`) | `prod` | `unusual-option-flow-pipeline`, `quant-pwa`, `common-lib` | 7 REST / 1 MCP | `unusual_whales_flow_te`, `ticker_semantic_profiles` | tradingedge, gemini_api | [ADR](adr/003-split-model-router.md) |
+| **Unusual Options Flow & Thematic Clusters** (`unusual_options_flow`) | `prod` | `unusual-option-flow-pipeline`, `quant-pwa`, `common-lib` | 8 REST / 1 MCP | `unusual_whales_flow_te`, `unusual_oi_changes_te`, `ticker_semantic_profiles` | tradingedge, gemini_api | [ADR](adr/003-split-model-router.md) |
 | **Quant Levels Terminal & SPX Alert Monitor** (`quant_levels_terminal`) | `prod` | `quant-level-pipeline`, `quant-pwa`, `common-lib` | 9 REST | `quant_lvl_data_te`, `ibkr_historical_te` | tradingedge, ntfy | [ADR](adr/001-timescaledb-migration.md) |
 | **Market Overview & IBKR Historical Candlesticks** (`market_overview_candles`) | `prod` | `ibkr-historical-data-pipeline`, `quant-pwa`, `common-lib` | 1 REST | `ibkr_historical_te`, `ticker_data_ibkr` | ibkr_gateway | [ADR](adr/001-timescaledb-migration.md) |
-| **Market Confluence Scanner & Radar Table** (`confluence_radar_scanner`) | `prod` | `market-confluence-pipeline`, `quant-pwa`, `common-lib` | 5 REST | `market_confluence_scores`, `quant_lvl_data_te`, `unusual_whales_flow_te` | tradingedge | - |
+| **Market Confluence Scanner & Radar Table** (`confluence_radar_scanner`) | `prod` | `market-confluence-pipeline`, `quant-pwa`, `common-lib` | 5 REST | `market_confluence_scores`, `quant_lvl_data_te`, `unusual_whales_flow_te`, `unusual_oi_changes_te` | tradingedge | - |
 | **Watchlists & Live Quote Polling** (`watchlists_live_quotes`) | `prod` | `quant-pwa`, `common-lib` | 7 REST | `watchlists` | ibkr_gateway | - |
 | **Macroeconomic Events Calendar & RAG Context** (`economic_events_macro`) | `prod` | `economic-events-pipeline`, `quant-pwa`, `common-lib` | 4 REST | `economic_events` | gemini_api | - |
 | **Pipeline Orchestration & DAG Status Console** (`pipeline_orchestration_dag`) | `prod` | `quant-pwa`, `common-lib` | 3 REST | `pipeline_runs` | - | - |
@@ -94,9 +94,9 @@ graph LR
 - **Status:** `prod`
 - **UI Entry:** quant-pwa/frontend (Flow tab, aggregate tables, thematic clusters & AI synthesis)
 - **Repos:** `unusual-option-flow-pipeline`, `quant-pwa`, `common-lib`
-- **REST Routes:** `GET /api/flow/aggregate`, `GET /api/flow/dates`, `GET /api/flow/status`, `GET /api/flow/synthesis/stream`, `POST /api/flow/synthesis/stream`, `GET /api/flow/thematic-clusters`, `POST /api/flow/sync`
+- **REST Routes:** `GET /api/flow/aggregate`, `GET /api/flow/daily-tape`, `GET /api/flow/dates`, `GET /api/flow/status`, `GET /api/flow/synthesis/stream`, `POST /api/flow/synthesis/stream`, `GET /api/flow/thematic-clusters`, `POST /api/flow/sync`
 - **MCP Tools:** `get_unusual_flow`
-- **Tables:** `unusual_whales_flow_te`, `ticker_semantic_profiles`
+- **Tables:** `unusual_whales_flow_te`, `unusual_oi_changes_te`, `ticker_semantic_profiles`
 - **External Sources:** `tradingedge`, `gemini_api`
 - **Decision Record:** [docs/adr/003-split-model-router.md](adr/003-split-model-router.md)
 
@@ -123,7 +123,7 @@ graph LR
 - **UI Entry:** quant-pwa/frontend (Radar & Scanner tabs)
 - **Repos:** `market-confluence-pipeline`, `quant-pwa`, `common-lib`
 - **REST Routes:** `GET /api/radar/dates`, `GET /api/radar/unified-table`, `GET /api/scanner/by-date`, `GET /api/scanner/dates`, `GET /api/scanner/latest`
-- **Tables:** `market_confluence_scores`, `quant_lvl_data_te`, `unusual_whales_flow_te`
+- **Tables:** `market_confluence_scores`, `quant_lvl_data_te`, `unusual_whales_flow_te`, `unusual_oi_changes_te`
 - **External Sources:** `tradingedge`
 
 ### Watchlists & Live Quote Polling (`watchlists_live_quotes`)
