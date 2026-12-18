@@ -74,3 +74,7 @@
 13. **Mandatory Multi-Machine Workspace Sync Invariant (`ENH-004`)**:
     - **Session-Start Sync**: On the first turn of any fresh chat session, run `python scripts/sync_workspace.py pull` to pull `quant-architecture` (`develop2`), restore mirrored root governance/context assets (`HANDOFF.md`, `.agents/`, `scripts/`, `AGENTS.md`, `GEMINI.md`), and pull clean fleet repos (fast-skips in `<50ms` if synced within 5 minutes; skips dirty repos with a warning).
     - **End-of-Feature & Handoff Sync**: Completing a feature (`protocol_graph.py promote-prod` / `reset`) or running `/handoff` automatically runs `python scripts/sync_workspace.py push` to regenerate `FEATURE_MAP.md`, mirror root assets into `quant-architecture/workspace/`, and push `quant-architecture` to `origin/develop2`.
+
+14. **Mandatory Browser Rule for Trading Edge Comparisons (HARD INVARIANT)**:
+    - Whenever comparing Trading Edge data, agents **MUST use the browser** (`browser` subagent / Chrome DevTools MCP).
+    - **Only allowed exceptions:** **Unusual Option Flow** data and **Quant Level (Quant LVL) SPX** data. All other Trading Edge data comparisons must go through the browser.
