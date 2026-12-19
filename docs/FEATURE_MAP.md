@@ -74,7 +74,7 @@ graph LR
 - **Status:** `prod`
 - **UI Entry:** quant-pwa/frontend (Cockpit tab, HTML5 Canvas strike ladder & SSE synthesis)
 - **Repos:** `quant-pwa`, `gexdex-snapshot-pipeline`, `common-lib`
-- **Entry Files:** `quant-pwa/gateway/app/engine/service.py`, `quant-pwa/gateway/app/engine/ibkr_cache_warmer.py`, `quant-pwa/gateway/app/routers/cockpit.py`, `common-lib/common_lib/extractors/ibkr_gexdex.py`, `common-lib/common_lib/utility/request_telemetry.py`, `common-lib/common_lib/connectors/cboe_oi.py`
+- **Entry Files:** `quant-pwa/gateway/app/engine/service.py`, `quant-pwa/gateway/app/engine/ibkr_cache_warmer.py`, `quant-pwa/gateway/app/routers/cockpit.py`, `quant-pwa/gateway/app/core/momentum_kpis.py`, `common-lib/common_lib/extractors/ibkr_gexdex.py`, `common-lib/common_lib/utility/request_telemetry.py`, `common-lib/common_lib/connectors/cboe_oi.py`
 - **REST Routes:** `GET /api/cockpit/data`, `POST /api/cockpit/data`, `GET /api/cockpit/synthesis/stream`, `POST /api/cockpit/synthesis/stream`, `GET /api/v1/gexdex`, `GET /api/v1/gexdex/assistant-summary`, `GET /api/v1/gexdex/chart.png`, `GET /api/v1/gexdex/strikes`, `GET /api/snapshot/status`, `POST /api/snapshot/sync`
 - **MCP Tools:** `get_gexdex`, `get_strike_distribution`
 - **Tables:** `gexdex_snapshots`, `ibkr_option_chain_cache`, `chat_history`
@@ -88,6 +88,7 @@ graph LR
   - RequestTelemetry tracks a 20-request in-memory moving window of IBKR GEX/DEX stage timings at GET /api/diagnostics/telemetry.
   - IBKR GEX/DEX extractor uses daily conId cache, batch_size=80, 90% quorum / 0.8s stall early-exit, and chunk-1 fail-fast.
   - RTH requests serve ibkr_option_chain_cache via SWR (<150ms) with async refresh and DB-seeded conIds.
+  - Cockpit Momentum KPIs strip uses pure-IBKR metrics (momentum_kpis.py); RTH enforces 1h IBKR freshness with stale badge and off-center bypass.
 - **Decision Record:** [docs/adr/002-in-process-gexdex-monolith.md](adr/002-in-process-gexdex-monolith.md)
 
 ### Unusual Options Flow & Thematic Clusters (`unusual_options_flow`)
