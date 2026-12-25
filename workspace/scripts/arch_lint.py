@@ -24,10 +24,14 @@ EXCLUDED_DIRS: Set[str] = {
     ".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache",
     ".worktrees", "dist", "build", "migrations", "tests", ".protocol_states",
 }
+JS_BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+JS_LINE_COMMENT_RE = re.compile(r"//[^\n]*")
 JS_IMPORT_RE = re.compile(
-    r"""(?:import\s+(?:[^'"]+?\s+from\s+)?|import\s*\(\s*)['"]([^'"]+)['"]"""
+    r"""(?:(?:import|export)\s+(?:[^'"]*?\s+from\s+)?|import\s*\(\s*)['"]([^'"]+)['"]""",
+    re.DOTALL,
 )
 TAB_ORCHESTRATORS: Set[str] = {"tab_manager.js"}
+ROUTER_PREFIXES = ("app.routers", "gateway.app.routers", "app.quant_levels.router", "gateway.app.quant_levels.router")
 
 
 def _posix_rel(path: Path, repo: Path) -> str:
@@ -44,21 +48,23 @@ def collect_files(repo: Path, explicit_files: Optional[List[str]] = None) -> Lis
         found = []
         for raw in explicit_files:
             p = (repo_root / raw).resolve() if not Path(raw).is_absolute() else Path(raw).resolve()
-            if p.is_file() and p.suffix.lower() in {".py", ".js", ".css"}:
-                found.append(p)
+            if not p.is_file() or p.suffix.lower() not in {".py", ".js", ".css"}:
+                continue
+            if not p.is_relative_to(repo_root):
+                continue
+            if _is_excluded(p.relative_to(repo_root).parts):
+                continue
+            found.append(p)
         return sorted(found)
 
     collected: List[Path] = []
     for p in repo_root.rglob("*"):
-        if not p.is_file():
-            continue
-        suffix = p.suffix.lower()
-        if suffix not in {".py", ".js", ".css"}:
+        if not p.is_file() or p.suffix.lower() not in {".py", ".js", ".css"}:
             continue
         rel = p.relative_to(repo_root)
         if _is_excluded(rel.parts):
             continue
-        if suffix in {".js", ".css"} and "frontend" in rel.parts and "src" not in rel.parts:
+        if p.suffix.lower() in {".js", ".css"} and "frontend" in rel.parts and "src" not in rel.parts:
             continue
         collected.append(p)
     return sorted(collected)
@@ -68,34 +74,39 @@ def _iter_python_functions(tree: ast.AST, prefix: str = "") -> List[Tuple[str, i
     results: List[Tuple[str, int]] = []
     for node in ast.iter_child_nodes(tree):
         if isinstance(node, ast.ClassDef):
-            cls_prefix = f"{prefix}{node.name}."
-            results.extend(_iter_python_functions(node, cls_prefix))
+            results.extend(_iter_python_functions(node, f"{prefix}{node.name}."))
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             end_line = getattr(node, "end_lineno", node.lineno)
             length = int(end_line) - int(node.lineno) + 1
             qual = f"{prefix}{node.name}"
             results.append((qual, length))
             results.extend(_iter_python_functions(node, f"{qual}."))
+        else:
+            results.extend(_iter_python_functions(node, prefix))
     return results
 
 
+def _is_router_module(mod: str) -> bool:
+    return any(mod == p or mod.startswith(f"{p}.") for p in ROUTER_PREFIXES)
+
+
 def _find_router_violations(rel: str, tree: ast.AST) -> List[Dict[str, str]]:
-    is_router = (
-        (rel.startswith("gateway/app/routers/") and not rel.endswith("/__init__.py"))
-        or rel == "gateway/app/quant_levels/router.py"
-    )
-    if not is_router:
+    in_routers_dir = rel.startswith("gateway/app/routers/") and not rel.endswith("/__init__.py")
+    if not (in_routers_dir or rel == "gateway/app/quant_levels/router.py"):
         return []
     violations: List[Dict[str, str]] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
             mod = node.module or ""
-            if mod.startswith("app.routers") or (node.level >= 1 and rel.startswith("gateway/app/routers/")):
+            is_rel_sibling = in_routers_dir and (
+                node.level == 1 or (node.level == 2 and (mod == "routers" or mod.startswith("routers.")))
+            )
+            if _is_router_module(mod) or is_rel_sibling:
                 target = mod if mod else f"{'.' * node.level}{node.names[0].name}"
                 violations.append({"file": rel, "rule": "router-to-router", "target": target})
         elif isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name.startswith("app.routers"):
+                if _is_router_module(alias.name):
                     violations.append({"file": rel, "rule": "router-to-router", "target": alias.name})
     return violations
 
@@ -106,25 +117,21 @@ def _find_tab_violations(rel: str, content: str) -> List[Dict[str, str]]:
     subpath = rel[len("frontend/src/tabs/"):]
     if subpath in TAB_ORCHESTRATORS:
         return []
+    cleaned = JS_LINE_COMMENT_RE.sub("", JS_BLOCK_COMMENT_RE.sub("", content))
     is_nested_slice = "/" in subpath
     slice_name = subpath.split("/", 1)[0] if is_nested_slice else ""
     violations: List[Dict[str, str]] = []
-    for raw_line in content.splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("//") or line.startswith("*"):
-            continue
-        for match in JS_IMPORT_RE.finditer(line):
-            spec = match.group(1).split("?", 1)[0]
-            if is_nested_slice:
-                if spec.startswith("../") and not spec.startswith("../../"):
-                    target_part = spec[len("../"):].split("/", 1)[0]
-                    if target_part != slice_name and target_part not in TAB_ORCHESTRATORS:
-                        violations.append({"file": rel, "rule": "tab-to-tab", "target": spec})
-                elif "/tabs/" in spec:
+    for match in JS_IMPORT_RE.finditer(cleaned):
+        spec = match.group(1).split("?", 1)[0]
+        if is_nested_slice:
+            if spec.startswith("../") and not spec.startswith("../../"):
+                target_part = spec[len("../"):].split("/", 1)[0]
+                if target_part != slice_name and target_part not in TAB_ORCHESTRATORS:
                     violations.append({"file": rel, "rule": "tab-to-tab", "target": spec})
-            else:
-                if (spec.startswith("./") and spec[2:] not in TAB_ORCHESTRATORS) or "/tabs/" in spec:
-                    violations.append({"file": rel, "rule": "tab-to-tab", "target": spec})
+            elif "/tabs/" in spec:
+                violations.append({"file": rel, "rule": "tab-to-tab", "target": spec})
+        elif (spec.startswith("./") and spec[2:] not in TAB_ORCHESTRATORS) or "/tabs/" in spec:
+            violations.append({"file": rel, "rule": "tab-to-tab", "target": spec})
     return violations
 
 
@@ -139,9 +146,8 @@ def scan_repo(repo: Path, explicit_files: Optional[List[str]] = None) -> Dict[st
     for path in files:
         rel = _posix_rel(path, repo)
         text = path.read_text(encoding="utf-8", errors="replace")
-        line_count = len(text.splitlines())
+        file_lines[rel] = len(text.splitlines())
         suffix = path.suffix.lower()
-        file_lines[rel] = line_count
 
         if suffix == ".py":
             try:
@@ -150,16 +156,14 @@ def scan_repo(repo: Path, explicit_files: Optional[List[str]] = None) -> Dict[st
                 syntax_errors.append(f"{rel}:{exc.lineno}: Python syntax error: {exc.msg}")
                 continue
             for qual, fn_len in _iter_python_functions(tree):
-                function_lines[f"{rel}::{qual}"] = fn_len
+                key = f"{rel}::{qual}"
+                function_lines[key] = max(function_lines.get(key, 0), fn_len)
             boundary_hits.extend(_find_router_violations(rel, tree))
         elif suffix == ".js":
             js_files.append(path)
             boundary_hits.extend(_find_tab_violations(rel, text))
 
-    # Deduplicate boundary hits deterministically
-    deduped = sorted(
-        {(b["file"], b["rule"], b["target"]) for b in boundary_hits}
-    )
+    deduped = sorted({(b["file"], b["rule"], b["target"]) for b in boundary_hits})
     return {
         "files_scanned": len(files),
         "file_lines": file_lines,
@@ -173,25 +177,15 @@ def scan_repo(repo: Path, explicit_files: Optional[List[str]] = None) -> Dict[st
 def _file_cap(rel: str, limits: Dict[str, int]) -> int:
     if rel.endswith(".py"):
         return limits["py_file"]
-    if rel.endswith(".js"):
-        return limits["js_file"]
-    return limits["css_file"]
+    return limits["js_file"] if rel.endswith(".js") else limits["css_file"]
 
 
 def build_baseline(scan: Dict[str, Any], limits: Dict[str, int]) -> Dict[str, Any]:
-    oversized_files = {
-        rel: cnt for rel, cnt in sorted(scan["file_lines"].items())
-        if cnt > _file_cap(rel, limits)
-    }
-    oversized_funcs = {
-        key: cnt for key, cnt in sorted(scan["function_lines"].items())
-        if cnt > limits["py_func"]
-    }
     return {
         "version": 1,
         "limits": dict(limits),
-        "file_lines": oversized_files,
-        "function_lines": oversized_funcs,
+        "file_lines": {r: c for r, c in sorted(scan["file_lines"].items()) if c > _file_cap(r, limits)},
+        "function_lines": {k: c for k, c in sorted(scan["function_lines"].items()) if c > limits["py_func"]},
         "boundary_violations": scan["boundary_hits"],
     }
 
@@ -217,35 +211,31 @@ def evaluate_ratchet(scan: Dict[str, Any], baseline: Dict[str, Any]) -> Tuple[Li
     base_files: Dict[str, int] = baseline["file_lines"]
     base_funcs: Dict[str, int] = baseline["function_lines"]
     base_bounds = {(b["file"], b["rule"], b["target"]) for b in baseline["boundary_violations"]}
-
     violations: List[str] = list(scan["syntax_errors"])
     shrink_hints: List[str] = []
 
     for rel, count in sorted(scan["file_lines"].items()):
         cap = _file_cap(rel, limits)
         if rel in base_files:
-            allowed = base_files[rel]
-            if count > allowed:
-                violations.append(f"[FILE-RATCHET] {rel}: {count} lines exceeds grandfathered baseline {allowed} (cap {cap})")
-            elif count < allowed:
-                shrink_hints.append(f"{rel}: shrank {allowed} -> {count} lines (run --generate-baseline to tighten)")
+            if count > base_files[rel]:
+                violations.append(f"[FILE-RATCHET] {rel}: {count} lines exceeds grandfathered baseline {base_files[rel]} (cap {cap})")
+            elif count < base_files[rel]:
+                shrink_hints.append(f"{rel}: shrank {base_files[rel]} -> {count} lines (run --generate-baseline to tighten)")
         elif count > cap:
             violations.append(f"[FILE-CAP] {rel}: {count} lines exceeds cap of {cap}")
 
     for key, count in sorted(scan["function_lines"].items()):
         cap = limits["py_func"]
         if key in base_funcs:
-            allowed = base_funcs[key]
-            if count > allowed:
-                violations.append(f"[FUNC-RATCHET] {key}: {count} lines exceeds grandfathered baseline {allowed} (cap {cap})")
-            elif count < allowed:
-                shrink_hints.append(f"{key}: shrank {allowed} -> {count} lines")
+            if count > base_funcs[key]:
+                violations.append(f"[FUNC-RATCHET] {key}: {count} lines exceeds grandfathered baseline {base_funcs[key]} (cap {cap})")
+            elif count < base_funcs[key]:
+                shrink_hints.append(f"{key}: shrank {base_funcs[key]} -> {count} lines")
         elif count > cap:
             violations.append(f"[FUNC-CAP] {key}: {count} lines exceeds cap of {cap}")
 
     for hit in scan["boundary_hits"]:
-        sig = (hit["file"], hit["rule"], hit["target"])
-        if sig not in base_bounds:
+        if (hit["file"], hit["rule"], hit["target"]) not in base_bounds:
             violations.append(f"[BOUNDARY:{hit['rule']}] {hit['file']} must not import '{hit['target']}'")
 
     return violations, shrink_hints
@@ -268,8 +258,7 @@ def run_external_linters(repo: Path, js_files: List[Path]) -> Tuple[List[str], L
         else:
             statuses.append({"tool": "ruff", "status": "passed"})
     else:
-        reason = "not installed" if not ruff_bin else "no ruff.toml"
-        statuses.append({"tool": "ruff", "status": "skipped", "reason": reason})
+        statuses.append({"tool": "ruff", "status": "skipped", "reason": "not installed" if not ruff_bin else "no ruff.toml"})
 
     node_bin = shutil.which("node")
     if node_bin and js_files:
@@ -278,8 +267,7 @@ def run_external_linters(repo: Path, js_files: List[Path]) -> Tuple[List[str], L
             proc = subprocess.run([node_bin, "--check", str(js_path)], capture_output=True, text=True, check=False)
             if proc.returncode != 0:
                 node_failed = True
-                rel = _posix_rel(js_path, repo)
-                violations.append(f"[NODE-CHECK] {rel}: {(proc.stderr or proc.stdout).strip()[:400]}")
+                violations.append(f"[NODE-CHECK] {_posix_rel(js_path, repo)}: {(proc.stderr or proc.stdout).strip()[:400]}")
         statuses.append({"tool": "node --check", "status": "failed" if node_failed else "passed"})
     elif js_files:
         statuses.append({"tool": "node --check", "status": "skipped", "reason": "node not installed"})
@@ -298,7 +286,6 @@ def main() -> int:
 
     repo = Path(args.repo).resolve()
     scan = scan_repo(repo, args.files)
-
     if args.generate_baseline:
         baseline = build_baseline(scan, DEFAULT_LIMITS)
         out_path = repo / ".arch_baseline.json"
@@ -306,25 +293,23 @@ def main() -> int:
         print(f"[OK] Wrote {out_path} ({len(baseline['file_lines'])} files, {len(baseline['function_lines'])} funcs, {len(baseline['boundary_violations'])} boundaries)")
         return 0
 
-    baseline = load_baseline(repo)
-    violations, shrink_hints = evaluate_ratchet(scan, baseline)
+    violations, shrink_hints = evaluate_ratchet(scan, load_baseline(repo))
     ext_statuses: List[Dict[str, str]] = []
     if not args.no_external:
         ext_violations, ext_statuses = run_external_linters(repo, scan["js_files"])
         violations.extend(ext_violations)
 
     passed = len(violations) == 0
-    report = {
-        "status": "passed" if passed else "failed",
-        "repo": repo.name,
-        "files_scanned": scan["files_scanned"],
-        "violations_count": len(violations),
-        "violations": violations,
-        "shrink_hints_count": len(shrink_hints),
-        "external_linters": ext_statuses,
-    }
     if args.json:
-        print(json.dumps(report, indent=2))
+        print(json.dumps({
+            "status": "passed" if passed else "failed",
+            "repo": repo.name,
+            "files_scanned": scan["files_scanned"],
+            "violations_count": len(violations),
+            "violations": violations,
+            "shrink_hints_count": len(shrink_hints),
+            "external_linters": ext_statuses,
+        }, indent=2))
     else:
         for ext in ext_statuses:
             note = f" ({ext['reason']})" if ext.get("reason") else ""

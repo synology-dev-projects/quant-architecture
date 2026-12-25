@@ -69,7 +69,8 @@ set -e
 
 """ + secret_gate + r"""
 echo "🏛️ [0.5/3] Running Architecture Lint & Anti-Bloat Ratchet..."
-(python3 scripts/arch_lint.py --repo . || python scripts/arch_lint.py --repo .)
+PY_BIN=$(command -v python3 || command -v python)
+"$PY_BIN" scripts/arch_lint.py --repo .
 
 echo "🔍 [1/3] Running Version Parity Check..."
 (python3 scripts/bump_version.py --check || python scripts/bump_version.py --check)
@@ -113,7 +114,8 @@ set -e
 
 {secret_gate}
 echo "🏛️ [1/2] Running Architecture Lint & Anti-Bloat Ratchet..."
-(python3 scripts/arch_lint.py --repo . || python scripts/arch_lint.py --repo .)
+PY_BIN=$(command -v python3 || command -v python)
+"$PY_BIN" scripts/arch_lint.py --repo .
 
 echo "🧪 [2/2] Running Pytest Suite for common-lib..."
 (pytest tests/ -v || python -m pytest tests/ -v || python3 -m pytest tests/ -v)

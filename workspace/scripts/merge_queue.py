@@ -229,10 +229,8 @@ def run_preflight_checks(
 
     # 4. Architecture lint & anti-bloat ratchet (ENH-006)
     arch_script = worktree_path / "scripts" / "arch_lint.py"
-    if not arch_script.exists():
-        arch_script = DEFAULT_WORKSPACE_ROOT / "scripts" / "arch_lint.py"
-    if arch_script.exists() and (worktree_path / ".arch_baseline.json").exists():
-        proc = run_cmd([py_bin, str(arch_script), "--repo", str(worktree_path), "--json"], worktree_path)
+    if arch_script.exists():
+        proc = run_cmd([py_bin, str(arch_script), "--repo", str(worktree_path), "--no-external", "--json"], worktree_path)
         ok = proc.returncode == 0
         results.append({
             "check": "arch_lint",

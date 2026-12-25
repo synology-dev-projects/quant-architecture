@@ -34,7 +34,7 @@ def test_common_lib_ci_runs_pytest_after_venv_fail_closed():
     gate_idx = yml.index("Run Fail-Closed Unit Test Gate")
     assert gate_idx > venv_idx, "common-lib pytest gate must execute AFTER .venv setup"
     assert "Skipping" not in yml[gate_idx:], "common-lib pytest gate must fail closed"
-    assert 'python -m pytest tests/ -m "not integration"' in yml[gate_idx:]
+    assert 'python -m pytest tests/ -m "not integration and not host_only"' in yml[gate_idx:]
 
 
 def test_install_all_hooks_has_no_hardcoded_user_path_and_is_tier1():

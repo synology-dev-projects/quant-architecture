@@ -3,14 +3,15 @@ id: ENH-006
 title: Architecture Lint Rules, Module Boundaries & Anti-Bloat Ratchet
 category: enhancement
 priority: P2
-status: In Progress
+status: Completed
 components:
   - quant-pwa
   - common-lib
   - harness-scripts
-claimed_by: racha
-claimed_branch: feat/ENH-006
-claimed_at: "2026-12-25T08:16:12Z"
+staged_sha: 81f1116
+staged_at: "2026-12-25T08:25:06Z"
+completed_release: v1.3.0
+completed_at: 2026-12-25
 created: 2026-12-25
 ---
 

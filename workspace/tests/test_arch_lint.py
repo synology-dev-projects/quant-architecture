@@ -99,6 +99,46 @@ def test_router_to_router_boundary_and_grandfathering(tmp_path: Path):
     violations, _ = arch_lint.evaluate_ratchet(arch_lint.scan_repo(tmp_path), arch_lint.load_baseline(tmp_path))
     assert any("[BOUNDARY:router-to-router] gateway/app/routers/gamma.py" in v for v in violations)
 
+    # Valid parent imports (..core) MUST NOT false-positive
+    _write(tmp_path, "gateway/app/routers/clean.py", "from ..core.auth import verify\nfrom ..schemas import Item\n")
+    _write(tmp_path, "gateway/app/routers/fullpath.py", "from gateway.app.routers.beta import helper\n")
+    violations, _ = arch_lint.evaluate_ratchet(arch_lint.scan_repo(tmp_path), arch_lint.load_baseline(tmp_path))
+    assert not any("clean.py" in v for v in violations)
+    assert any("[BOUNDARY:router-to-router] gateway/app/routers/fullpath.py" in v for v in violations)
+
+
+def test_multiline_js_imports_nested_python_funcs_and_path_traversal(tmp_path: Path):
+    # Multi-line JS import and block comments
+    _write(
+        tmp_path,
+        "frontend/src/tabs/multi_view.js",
+        "/* import { ignored } from './fake.js'; */\nimport {\n  foo,\n  bar,\n} from './cockpit_view.js?v=5';\n",
+    )
+    # Function nested inside if-block exceeding 60 lines
+    body = "\n".join(f"        x_{i} = {i}" for i in range(62))
+    _write(tmp_path, "app/cond.py", f"if True:\n    def hidden_long():\n{body}\n        return 1\n")
+
+    violations, _ = arch_lint.evaluate_ratchet(arch_lint.scan_repo(tmp_path), arch_lint.load_baseline(tmp_path))
+    assert any("[BOUNDARY:tab-to-tab] frontend/src/tabs/multi_view.js" in v and "./cockpit_view.js" in v for v in violations)
+    assert not any("./fake.js" in v for v in violations)
+    assert any("[FUNC-CAP] app/cond.py::hidden_long" in v for v in violations)
+
+    # Out-of-repo --files path traversal must be safely ignored (no ValueError crash)
+    outside = tmp_path.parent / "outside_probe.py"
+    outside.write_text("X = 1\n", encoding="utf-8")
+    try:
+        files = arch_lint.collect_files(tmp_path, ["../outside_probe.py"])
+        assert files == []
+    finally:
+        outside.unlink(missing_ok=True)
+
+    # CLI returns exit code 1 on violations
+    proc = subprocess.run(
+        [sys.executable, str(ROOT_DIR / "scripts" / "arch_lint.py"), "--repo", str(tmp_path), "--no-external"],
+        capture_output=True, text=True, check=False,
+    )
+    assert proc.returncode == 1
+
 
 def test_tab_to_tab_boundary_exemptions_and_slices(tmp_path: Path):
     # tab_manager.js orchestrator is allowed to import tabs
