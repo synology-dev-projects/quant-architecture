@@ -6,9 +6,9 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 2 | 3 | 2 | **7** |
+| **Active / Backlog** | 2 | 3 | 3 | **8** |
 | **Completed / Done** | 8 | 13 | 12 | **33** |
-| **Total Tracked** | 10 | 16 | 14 | **40** |
+| **Total Tracked** | 10 | 16 | 15 | **41** |
 
 ---
 
@@ -37,6 +37,7 @@ _No tasks currently claimed or staged._
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
 | 🟠 **P2** | `BUG-012` | Backlog | IBKR Gateway Silent Disconnects & Missing Outage Alerting | `common-lib`, `quant-pwa`, `nas-infra` | - / - | [BUG-012](bugs/active/BUG-012-ibkr-gateway-silent-disconnects-missing-outage-a.md) |
+| 🟠 **P2** | `BUG-013` | Backlog | Stage 1.5 self-hosted runner deadlock when quant-pwa master holds runner while waiting on queued common-lib | `quant-pwa`, `cicd` | - / - | [BUG-013](bugs/active/BUG-013-stage-1-5-self-hosted-runner-deadlock-when-quant.md) |
 | 🟢 **P4** | `BUG-001` | Active | NAS Non-Root SSH Docker Permission Guard | `nas-infra` | Low / Low | [BUG-001](bugs/active/BUG-001-nas-staging-lifecycle.md) |
 
 ---
