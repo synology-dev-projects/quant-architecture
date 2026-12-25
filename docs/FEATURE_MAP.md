@@ -72,7 +72,6 @@ graph LR
 
 ### Cockpit GEX/DEX Analytics & AI Synthesis (`cockpit_gexdex`)
 - **Status:** `prod`
-- **Intent:** Sub-second mobile dealer GEX/DEX strike ladder, pure-IBKR momentum KPIs, and objective AI microstructure synthesis.
 - **UI Entry:** quant-pwa/frontend (Cockpit tab, HTML5 Canvas strike ladder & SSE synthesis)
 - **Repos:** `quant-pwa`, `gexdex-snapshot-pipeline`, `common-lib`
 - **Entry Files:** `quant-pwa/gateway/app/engine/gexdex/facade.py`, `quant-pwa/gateway/app/engine/gexdex/ibkr_provider.py`, `quant-pwa/gateway/app/engine/gexdex/chain_cache.py`, `quant-pwa/gateway/app/routers/cockpit.py`, `quant-pwa/gateway/app/core/momentum_kpis.py`, `common-lib/common_lib/extractors/ibkr_gexdex.py`
@@ -87,12 +86,10 @@ graph LR
   - RTH serves ibkr_option_chain_cache via SWR (<150ms) with 1h freshness cap, stale badge, and DB-seeded conIds.
   - Momentum KPIs strip uses pure-IBKR metrics (momentum_kpis.py).
   - GET /api/health returns exact deployed version, build (YYYY-MM-DD-<sha>), and environment.
-- **Tests:** `quant-pwa/gateway/tests/test_momentum_kpis.py`, `quant-pwa/gateway/tests/test_cockpit_router.py`, `quant-pwa/gateway/tests/test_refactor_characterization.py`, `quant-pwa/gateway/tests/test_reproduce_docker_version_path.py`, `quant-pwa/gateway/tests/test_security_config.py`
 - **Decision Record:** [docs/adr/002-in-process-gexdex-monolith.md](adr/002-in-process-gexdex-monolith.md)
 
 ### Unusual Options Flow & Thematic Clusters (`unusual_options_flow`)
 - **Status:** `prod`
-- **Intent:** Surface institutional unusual options flow, daily OI increases/decreases, and thematic clusters with objective AI summaries.
 - **UI Entry:** quant-pwa/frontend (Flow tab, aggregate tables, thematic clusters & AI synthesis)
 - **Repos:** `unusual-option-flow-pipeline`, `quant-pwa`, `common-lib`
 - **REST Routes:** `GET /api/flow/aggregate`, `GET /api/flow/daily-tape`, `GET /api/flow/dates`, `GET /api/flow/status`, `GET /api/flow/synthesis/stream`, `POST /api/flow/synthesis/stream`, `GET /api/flow/thematic-clusters`, `POST /api/flow/sync`
@@ -102,12 +99,10 @@ graph LR
 - **Invariants:**
   - Flow incremental sync uses item_date > cutoff_date with zero day offsets.
   - Daily tape exposes both Large OI Increase and Decrease rows from unusual_oi_changes_te.
-- **Tests:** `quant-pwa/gateway/tests/test_flow_aggregate.py`, `quant-pwa/gateway/tests/test_flow_dates.py`, `quant-pwa/frontend/tests/test_flow_daily_tape.js`
 - **Decision Record:** [docs/adr/003-split-model-router.md](adr/003-split-model-router.md)
 
 ### Quant Levels Terminal & SPX Alert Monitor (`quant_levels_terminal`)
 - **Status:** `prod`
-- **Intent:** Display daily TradingEdge SPX quant support/resistance levels, 4-pillar move conviction, macro context, and proximity alerts.
 - **UI Entry:** quant-pwa/frontend (Quant Levels tab, price ladders & alert status)
 - **Repos:** `quant-level-pipeline`, `quant-pwa`, `common-lib`
 - **Entry Files:** `quant-pwa/gateway/app/quant_levels/router.py`, `quant-pwa/gateway/app/quant_levels/move_conviction.py`, `quant-pwa/gateway/app/quant_levels/macro_correlation.py`, `quant-pwa/gateway/app/quant_levels/schedule.py`, `quant-pwa/gateway/app/quant_levels/candles_repository.py`
@@ -117,12 +112,10 @@ graph LR
 - **Invariants:**
   - Expected levels date rolls at 6:30 AM ET weekdays; weekends map to Friday.
   - Non-trading days with zero new items exit cleanly with code 0.
-- **Tests:** `quant-pwa/gateway/tests/test_quant_levels_data_router.py`, `quant-pwa/gateway/tests/test_quant_levels_conviction_cards.py`, `quant-pwa/gateway/tests/test_quant_levels_macro_correlation.py`, `quant-pwa/gateway/tests/test_level_alert_monitor.py`
 - **Decision Record:** [docs/adr/001-timescaledb-migration.md](adr/001-timescaledb-migration.md)
 
 ### Market Overview & IBKR Historical Candlesticks (`market_overview_candles`)
 - **Status:** `prod`
-- **Intent:** Serve historical OHLCV and VWAP candlestick bars for market overview charting.
 - **UI Entry:** quant-pwa/frontend (Market Overview candlestick & VWAP view)
 - **Repos:** `ibkr-historical-data-pipeline`, `quant-pwa`, `common-lib`
 - **REST Routes:** `GET /api/market/candles`
@@ -130,12 +123,10 @@ graph LR
 - **External Sources:** `ibkr_gateway`
 - **Invariants:**
   - Candlestick queries always read from TimescaleDB without blocking live IBKR sockets.
-- **Tests:** `quant-pwa/gateway/tests/test_market_overview.py`, `quant-pwa/frontend/tests/test_overview_view.js`
 - **Decision Record:** [docs/adr/001-timescaledb-migration.md](adr/001-timescaledb-migration.md)
 
 ### Market Confluence Scanner & Radar Table (`confluence_radar_scanner`)
 - **Status:** `prod`
-- **Intent:** Combine quant levels, unusual flow, and exposure signals into a unified sortable confluence radar and scanner.
 - **UI Entry:** quant-pwa/frontend (Radar & Scanner tabs)
 - **Repos:** `market-confluence-pipeline`, `quant-pwa`, `common-lib`
 - **REST Routes:** `GET /api/radar/dates`, `GET /api/radar/unified-table`, `GET /api/scanner/by-date`, `GET /api/scanner/dates`, `GET /api/scanner/latest`
@@ -143,11 +134,9 @@ graph LR
 - **External Sources:** `tradingedge`
 - **Invariants:**
   - Unified radar table gracefully handles missing session flow by falling back to latest available date.
-- **Tests:** `quant-pwa/gateway/tests/test_radar_router.py`, `quant-pwa/gateway/tests/test_scanner_router.py`, `quant-pwa/frontend/tests/test_radar_unified_table.js`
 
 ### Watchlists & Live Quote Polling (`watchlists_live_quotes`)
 - **Status:** `prod`
-- **Intent:** Manage custom ticker watchlists with low-latency batched live quotes.
 - **UI Entry:** quant-pwa/frontend (Watchlists tab & live quote ticker strip)
 - **Repos:** `quant-pwa`, `common-lib`
 - **REST Routes:** `GET /api/watchlists`, `POST /api/watchlists`, `DELETE /api/watchlists/{watchlist_id}`, `GET /api/watchlists/available-tickers`, `GET /api/watchlists/{watchlist_id}/quotes`, `POST /api/watchlists/{watchlist_id}/tickers`, `DELETE /api/watchlists/{watchlist_id}/tickers/{ticker}`
@@ -155,11 +144,9 @@ graph LR
 - **External Sources:** `ibkr_gateway`
 - **Invariants:**
   - Watchlist mutations require valid authenticated session tokens.
-- **Tests:** `quant-pwa/gateway/tests/test_watchlists_router.py`, `quant-pwa/gateway/tests/test_quote_feed.py`, `quant-pwa/frontend/tests/test_watchlist_view.js`
 
 ### Macroeconomic Events Calendar & RAG Context (`economic_events_macro`)
 - **Status:** `prod`
-- **Intent:** Provide upcoming macroeconomic event schedules and RAG context for AI market synthesis.
 - **UI Entry:** quant-pwa/frontend (Macro / Economic Events panel)
 - **Repos:** `economic-events-pipeline`, `quant-pwa`, `common-lib`
 - **REST Routes:** `GET /api/economic-events`, `GET /api/economic-events/macro`, `GET /api/economic-events/rag-context`, `POST /api/economic-events/sync`
@@ -167,22 +154,18 @@ graph LR
 - **External Sources:** `gemini_api`
 - **Invariants:**
   - Economic events endpoints serve cached DB rows with zero blocking external LLM calls on read.
-- **Tests:** `quant-pwa/gateway/tests/test_economic_events_api.py`, `quant-pwa/gateway/tests/test_macro_api.py`, `quant-pwa/frontend/tests/test_macro_view.js`
 
 ### Pipeline Orchestration & DAG Status Console (`pipeline_orchestration_dag`)
 - **Status:** `prod`
-- **Intent:** Monitor and manually trigger fleet ETL pipeline runs with live DAG health visibility.
 - **UI Entry:** quant-pwa/frontend (Pipeline Telemetry & DAG modal)
 - **Repos:** `quant-pwa`, `common-lib`
 - **REST Routes:** `GET /api/pipelines/dag`, `GET /api/pipelines/status`, `POST /api/pipelines/run`
 - **Tables:** `pipeline_runs`
 - **Invariants:**
   - Manual pipeline trigger routes require authenticated session tokens.
-- **Tests:** `quant-pwa/gateway/tests/test_pipelines_router.py`, `quant-pwa/gateway/tests/test_prefect_orchestration.py`
 
 ### Polymorphic MCP Server Hub (`mcp_agent_hub`)
 - **Status:** `prod`
-- **Intent:** Expose quantitative market tools over dual-transport SSE and JSON-RPC POST MCP endpoints for AI agents.
 - **UI Entry:** External MCP Clients (SSE & JSON-RPC POST transport)
 - **Repos:** `quant-pwa`
 - **REST Routes:** `GET /sse`, `POST /sse`, `GET /messages`, `POST /messages`
@@ -190,7 +173,6 @@ graph LR
 - **External Sources:** `gemini_api`
 - **Invariants:**
   - MCP responses enforce Zero Trade Advice and ADHD-friendly brevity.
-- **Tests:** `quant-pwa/gateway/tests/test_mcp.py`, `quant-pwa/gateway/tests/test_tools.py`
 
 ### SEC 10-K/10-Q Material Risk Factor Ingestion (`sec_filings_ingestion`)
 - **Status:** `planned`
