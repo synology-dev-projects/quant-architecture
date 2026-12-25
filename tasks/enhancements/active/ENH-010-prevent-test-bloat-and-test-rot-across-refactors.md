@@ -23,3 +23,17 @@ Tests accumulate, drift, or become orphaned/brittle when features are added, mov
 3. **Repro-test hygiene rule:** Either fold tiny `test_reproduce_*.py` cases into the owning slice's canonical test file after shipping, or tag them with the owning module so deletions are obvious.
 4. **Test-contract standard:** Assert **behavior/contracts** (inputs → outputs, status codes), not private helper names or internal call counts — cuts refactor breakage drastically.
 5. **Slow/flake budget:** Enforce max per-test runtime and ban redundant duplicate assertions across unit vs integration vs CI.
+
+## Concrete Audit Findings (2026-12-25)
+- **`test_reproduce_*` sprawl (~49% of gateway tests):** 38 of 78 files in `quant-pwa/gateway/tests/` and 8 of 35 in `common-lib/tests/` are standalone `test_reproduce_*.py` files (e.g., 6 separate cockpit repro files on top of `test_cockpit_router.py` and `test_cockpit_ibkr_tab.py`).
+- **8 dead frontend repro scripts:** `quant-pwa/frontend/tests/run_all.js` skips all 8 `*repro*.js` files by default (`LEGACY_REPRO_PATTERN`), leaving them rotting with zero regression coverage.
+- **4 stray duplicate test files in `quant-pwa/tests/`:** `audit_layout.js`, `test_macro_view.js`, `test_dynamic_pipelines.js`, and `test_reproduce_version_incrementation.py` duplicate `frontend/tests/` or sit outside the canonical runners.
+- **CI teardown ordering hazard (`quant-pwa/.github/workflows/deploy.yml` Stage 3):** Runs `docker rm -f` and `docker compose down` *before* `docker compose build` and containerized `pytest`, so a test failure kills live containers without triggering Stage 4's rollback helper.
+- **Local-vs-CI parity gap:** Missing local `quant-pwa/gateway/.venv` prevents `scripts/merge_queue.py` from running the 78 `fastapi` gateway tests locally before landing on `develop2`.
+- **Coverage blind spots:** Zero real browser E2E smoke check on `:8096`; thin pipeline test counts (`economic-events-pipeline`: 1, `market-confluence-pipeline`: 2); no cross-repo `common-lib` → `quant-pwa` contract gate.
+
+## Prioritized Remediation Order
+1. **Fix `deploy.yml` Stage 3 ordering:** Build image and run containerized `pytest` *before* tearing down running containers.
+2. **Fold & prune:** Fold the 38 gateway + 8 `common-lib` `test_reproduce_*` files into owning slice test files, and graduate or delete the 8 skipped `frontend/tests/*repro*.js` + 4 stray `quant-pwa/tests/*` files.
+3. **Restore local gateway test parity:** Provision `quant-pwa/gateway/.venv` (or containerized runner option in `merge_queue.py`).
+4. **Add 1 live staging E2E smoke probe** on `:8096` (login → `/api/health` → Cockpit data + 0 console errors).

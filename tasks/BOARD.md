@@ -6,9 +6,9 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 2 | 5 | 1 | **8** |
+| **Active / Backlog** | 2 | 6 | 1 | **9** |
 | **Completed / Done** | 8 | 10 | 12 | **30** |
-| **Total Tracked** | 10 | 15 | 13 | **38** |
+| **Total Tracked** | 10 | 16 | 13 | **39** |
 
 ---
 
@@ -37,6 +37,7 @@
 | 🟠 **P2** | `ENH-009` | Backlog | Project-Wide Architecture Pattern, Naming & Model/Process Contract Spec | `quant-architecture`, `quant-pwa`, `common-lib` | - / - | [ENH-009](enhancements/active/ENH-009-project-wide-architecture-pattern-naming-model-p.md) |
 | 🟠 **P2** | `ENH-010` | Backlog | Prevent Test Bloat and Test Rot Across Refactors & Removals | `quant-pwa`, `common-lib`, `harness-scripts`, `cicd` | - / - | [ENH-010](enhancements/active/ENH-010-prevent-test-bloat-and-test-rot-across-refactors.md) |
 | 🟡 **P3** | `ENH-002` | Active | Quant Level Email Attachment PDF Fallback Parser | `quant-level-pipeline` | Low-Med / Low | [ENH-002](enhancements/active/ENH-002-quant-level-pdf-parser.md) |
+| 🟡 **P3** | `ENH-011` | Backlog | Retire CBOE Delayed Data Fallback in IBKR GEX/DEX Extractor | `common-lib`, `quant-pwa` | - / - | [ENH-011](enhancements/active/ENH-011-retire-cboe-delayed-data-fallback-in-ibkr-gex-de.md) |
 
 ### 3. Bugs (`bugs/active/`)
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
