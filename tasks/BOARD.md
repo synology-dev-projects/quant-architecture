@@ -6,9 +6,9 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 2 | 6 | 1 | **9** |
+| **Active / Backlog** | 2 | 6 | 2 | **10** |
 | **Completed / Done** | 8 | 10 | 12 | **30** |
-| **Total Tracked** | 10 | 16 | 13 | **39** |
+| **Total Tracked** | 10 | 16 | 14 | **40** |
 
 ---
 
@@ -18,6 +18,7 @@
 | :---: | :---: | :---: | :--- | :--- | :--- | :--- |
 | 🟠 **P2** | `ENH-005` | 🔨 In Progress | Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs | `protocolgraph.py`, `captain-orchestrator`, `governance` | `feat/ENH-005` | [ENH-005](enhancements/active/ENH-005-blast-radius-hard-escalation-triggers.md) |
 | 🟠 **P2** | `ENH-007` | 🧪 Staged | Testing Strategy Overhaul & CI/CD Placement Audit | `quant-pwa`, `common-lib`, `cicd`, `harness-scripts` | `6635696` | [ENH-007](enhancements/active/ENH-007-testing-strategy-and-cicd-placement.md) |
+| 🟠 **P2** | `ENH-010` | 🔨 In Progress | Prevent Test Bloat and Test Rot Across Refactors & Removals | `quant-pwa`, `common-lib`, `harness-scripts`, `cicd` | `feat/ENH-010` | [ENH-010](enhancements/active/ENH-010-prevent-test-bloat-and-test-rot-across-refactors.md) |
 
 ---
 
@@ -35,13 +36,14 @@
 | 🟠 **P2** | `ENH-005` | 🔨 In Progress | Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs | `protocolgraph.py`, `captain-orchestrator`, `governance` | - / - | [ENH-005](enhancements/active/ENH-005-blast-radius-hard-escalation-triggers.md) |
 | 🟠 **P2** | `ENH-007` | 🧪 Staged | Testing Strategy Overhaul & CI/CD Placement Audit | `quant-pwa`, `common-lib`, `cicd`, `harness-scripts` | - / - | [ENH-007](enhancements/active/ENH-007-testing-strategy-and-cicd-placement.md) |
 | 🟠 **P2** | `ENH-009` | Backlog | Project-Wide Architecture Pattern, Naming & Model/Process Contract Spec | `quant-architecture`, `quant-pwa`, `common-lib` | - / - | [ENH-009](enhancements/active/ENH-009-project-wide-architecture-pattern-naming-model-p.md) |
-| 🟠 **P2** | `ENH-010` | Backlog | Prevent Test Bloat and Test Rot Across Refactors & Removals | `quant-pwa`, `common-lib`, `harness-scripts`, `cicd` | - / - | [ENH-010](enhancements/active/ENH-010-prevent-test-bloat-and-test-rot-across-refactors.md) |
+| 🟠 **P2** | `ENH-010` | 🔨 In Progress | Prevent Test Bloat and Test Rot Across Refactors & Removals | `quant-pwa`, `common-lib`, `harness-scripts`, `cicd` | - / - | [ENH-010](enhancements/active/ENH-010-prevent-test-bloat-and-test-rot-across-refactors.md) |
 | 🟡 **P3** | `ENH-002` | Active | Quant Level Email Attachment PDF Fallback Parser | `quant-level-pipeline` | Low-Med / Low | [ENH-002](enhancements/active/ENH-002-quant-level-pdf-parser.md) |
 | 🟡 **P3** | `ENH-011` | Backlog | Retire CBOE Delayed Data Fallback in IBKR GEX/DEX Extractor | `common-lib`, `quant-pwa` | - / - | [ENH-011](enhancements/active/ENH-011-retire-cboe-delayed-data-fallback-in-ibkr-gex-de.md) |
 
 ### 3. Bugs (`bugs/active/`)
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
+| 🟠 **P2** | `BUG-012` | Backlog | IBKR Gateway Silent Disconnects & Missing Outage Alerting | `common-lib`, `quant-pwa`, `nas-infra` | - / - | [BUG-012](bugs/active/BUG-012-ibkr-gateway-silent-disconnects-missing-outage-a.md) |
 | 🟢 **P4** | `BUG-001` | Active | NAS Non-Root SSH Docker Permission Guard | `nas-infra` | Low / Low | [BUG-001](bugs/active/BUG-001-nas-staging-lifecycle.md) |
 
 ---

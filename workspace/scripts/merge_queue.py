@@ -227,6 +227,20 @@ def run_preflight_checks(
         if not ok:
             return False, results
 
+    # 4. Test hygiene audit (ENH-010: fail-closed on broken imports/stray duplicates, warn-only on repro/shim debt)
+    hygiene_script = DEFAULT_WORKSPACE_ROOT / "scripts" / "test_hygiene_audit.py"
+    if hygiene_script.exists():
+        proc = run_cmd([py_bin, str(hygiene_script), "--repo", str(worktree_path)], worktree_path)
+        ok = proc.returncode == 0
+        results.append({
+            "check": "test_hygiene_audit",
+            "passed": ok,
+            "returncode": proc.returncode,
+            "output_tail": ((proc.stdout or "") + (proc.stderr or ""))[-800:],
+        })
+        if not ok:
+            return False, results
+
     # 4. Architecture lint & anti-bloat ratchet (ENH-006)
     arch_script = worktree_path / "scripts" / "arch_lint.py"
     if arch_script.exists():

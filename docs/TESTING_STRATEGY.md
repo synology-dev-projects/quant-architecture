@@ -33,3 +33,12 @@ Registered in `quant-pwa/pytest.ini`, `quant-pwa/gateway/pytest.ini`, and `commo
 3. **Frontend slices** add `frontend/tests/test_<slice>.js` (auto-picked up by `run_all.js`).
 4. **Root harness scripts** belong in root `tests/test_<script>.py`.
 5. **No silent skips in CI**: CI test gates must run *after* virtualenv creation and exit non-zero on failure.
+
+## 5. Test Hygiene, Anti-Rot & Stage 3 Safety Invariants (`ENH-010`)
+
+- **Single canonical test roots**: `frontend/tests/` (JS DOM/layout, all auto-discovered by `run_all.js` with zero skipped legacy repros), `gateway/tests/` (FastAPI backend), and root `tests/` (harness scripts). Never drop stray duplicates into `quant-pwa/tests/`.
+- **Automated Hygiene Audit (`scripts/test_hygiene_audit.py`)**:
+  - **Fail-closed:** stray test files, duplicate filenames, dead `from app.<missing>` imports, and dead relative JS imports.
+  - **Warn-only (advisory):** stale shim `patch("app.engine.service.*")` targets and `test_reproduce_*` sprawl counts.
+- **Stage 3 CI Zero-Teardown Invariant**: `deploy.yml` Stage 3 builds Docker images (`--parallel` + BuildKit pip cache + `.dockerignore` + Stage 2 `rsync`) and runs containerized `pytest` **before** Stage 4 tears down live containers, so a failed build/test never takes down staging or production. Frontend-only commits skip gateway rebuild/pytest because Stage 1 already runs the full JS suite.
+
