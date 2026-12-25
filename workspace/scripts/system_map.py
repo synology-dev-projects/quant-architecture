@@ -155,10 +155,21 @@ def discover_git_repos(root_dir: Path = ROOT_DIR) -> Set[str]:
     return repos
 
 
-def _parse_router_file(py_path: Path, mount_prefix: str = "") -> Set[str]:
+def _parse_router_file(
+    py_path: Path,
+    mount_prefix: str = "",
+    app_dir: Optional[Path] = None,
+    visited: Optional[Set[Path]] = None,
+) -> Set[str]:
     routes: Set[str] = set()
     if not py_path.exists():
         return routes
+    if visited is None:
+        visited = set()
+    resolved = py_path.resolve()
+    if resolved in visited:
+        return routes
+    visited.add(resolved)
     tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
 
     router_prefixes: Dict[str, str] = {}
@@ -188,6 +199,15 @@ def _parse_router_file(py_path: Path, mount_prefix: str = "") -> Set[str]:
                     local_prefix = router_prefixes.get(obj_name, "")
                     full_path = _normalize_path(mount_prefix, local_prefix, path_arg)
                     routes.add(f"{method.upper()} {full_path}")
+
+    # Follow backward-compatible re-export shims (e.g. `from app.quant_levels.router import router`)
+    if not routes and app_dir is not None:
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("app."):
+                if any((alias.asname or alias.name) == "router" for alias in node.names):
+                    rel_parts = node.module.split(".")[1:]
+                    target_path = app_dir.joinpath(*rel_parts).with_suffix(".py")
+                    routes.update(_parse_router_file(target_path, mount_prefix=mount_prefix, app_dir=app_dir, visited=visited))
     return routes
 
 
@@ -218,7 +238,7 @@ def discover_fastapi_routes(root_dir: Path = ROOT_DIR) -> Set[str]:
             sym = node.args[0].id if isinstance(node.args[0], ast.Name) else ""
             mount_prefix = _str_const(_get_kwarg(node, "prefix")) or ""
             if sym in symbol_to_file:
-                routes.update(_parse_router_file(symbol_to_file[sym], mount_prefix=mount_prefix))
+                routes.update(_parse_router_file(symbol_to_file[sym], mount_prefix=mount_prefix, app_dir=app_dir))
         elif node.func.attr == "add_api_route" and node.args:
             path_arg = _str_const(node.args[0])
             methods_node = _get_kwarg(node, "methods")
