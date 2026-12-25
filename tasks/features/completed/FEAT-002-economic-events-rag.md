@@ -1,15 +1,19 @@
 ---
 id: FEAT-002
-type: Feature
 title: Macroeconomic Events RAG Retrieval & Synthesis
 priority: P3
-status: Active
-components: [economic-events-pipeline, quant-pwa]
+status: Completed
+components:
+  - economic-events-pipeline
+  - quant-pwa
 impact: Medium
 effort: Med
 target_release: v1.2.0
-assignee: QuantFleetCommander
+completed_release: -
+completed_at: 2026-12-25
 created: 2026-10-21
+type: Feature
+assignee: QuantFleetCommander
 ---
 
 # [FEAT-002] Macroeconomic Events RAG Retrieval & Synthesis

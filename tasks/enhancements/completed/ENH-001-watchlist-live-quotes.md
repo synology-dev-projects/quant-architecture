@@ -1,15 +1,18 @@
 ---
 id: ENH-001
-type: Enhancement
 title: Watchlist Live 5s Quote & Delta Polling Feed
 priority: P2
-status: Active
-components: [quant-pwa]
+status: Completed
+components:
+  - quant-pwa
 impact: High
 effort: Low
 target_release: v1.1.43
-assignee: QuantFleetCommander
+completed_release: -
+completed_at: 2026-12-25
 created: 2026-10-21
+type: Enhancement
+assignee: QuantFleetCommander
 ---
 
 # [ENH-001] Watchlist Live 5s Quote & Delta Polling Feed

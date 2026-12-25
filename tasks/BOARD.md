@@ -6,17 +6,15 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 4 | 7 | 2 | **13** |
-| **Completed / Done** | 6 | 6 | 11 | **23** |
+| **Active / Backlog** | 2 | 4 | 1 | **7** |
+| **Completed / Done** | 8 | 9 | 12 | **29** |
 | **Total Tracked** | 10 | 13 | 13 | **36** |
 
 ---
 
 ## In-Flight Work (Claimed / Staged)
 
-| Priority | ID | Status | Summary | Components | Branch / SHA | Ticket |
-| :---: | :---: | :---: | :--- | :--- | :--- | :--- |
-| 🟠 **P2** | `ENH-008` | 🧪 Staged | Automated Multi-Task Lifecycle Tracking & Mandatory Feature Purpose Gate | `quant-architecture`, `quant-pwa`, `harness-scripts` | `51b4516` | [ENH-008](enhancements/active/ENH-008-task-lifecycle-automation-and-purpose-gate.md) |
+_No tasks currently claimed or staged._
 
 ---
 
@@ -26,26 +24,20 @@
 | Priority | ID | Status | Summary | Components | Purpose Verdict | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
 | 🟡 **P3** | `FEAT-001` | Active | Technical Analysis Indicator Engine & Bar Stream | `common-lib`, `quant-pwa` | PENDING | [FEAT-001](features/active/FEAT-001-ta-indicator-engine.md) |
-| 🟡 **P3** | `FEAT-002` | Active | Macroeconomic Events RAG Retrieval & Synthesis | `economic-events-pipeline`, `quant-pwa` | PENDING | [FEAT-002](features/active/FEAT-002-economic-events-rag.md) |
 | 🟡 **P3** | `FEAT-004` | Backlog | Proprietary Quant Levels Model (Replace TradingEdge Dependency) | `common-lib`, `gexdex-snapshot-pipeline`, `quant-level-pipeline`, `quant-pwa` | PENDING | [FEAT-004](features/active/FEAT-004-proprietary-quant-levels-model.md) |
-| 🟢 **P4** | `FEAT-003` | Active | SEC Filings 10-K/10-Q Material Risk Factor Ingestion | `sec-filings-pipeline`, `quant-pwa` | PENDING | [FEAT-003](features/active/FEAT-003-sec-filings-risks.md) |
 
 ### 2. Enhancements (`enhancements/active/`)
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
-| 🟠 **P2** | `ENH-001` | Active | Watchlist Live 5s Quote & Delta Polling Feed | `quant-pwa` | High / Low | [ENH-001](enhancements/active/ENH-001-watchlist-live-quotes.md) |
 | 🟠 **P2** | `ENH-005` | Backlog | Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs | `protocolgraph.py`, `captain-orchestrator`, `governance` | - / - | [ENH-005](enhancements/active/ENH-005-blast-radius-hard-escalation-triggers.md) |
 | 🟠 **P2** | `ENH-006` | Backlog | Architecture Lint Rules, Module Boundaries & Anti-Bloat Ratchet | `quant-pwa`, `common-lib`, `harness-scripts` | - / - | [ENH-006](enhancements/active/ENH-006-architecture-lint-and-ratchet.md) |
 | 🟠 **P2** | `ENH-007` | Backlog | Testing Strategy Overhaul & CI/CD Placement Audit | `quant-pwa`, `common-lib`, `cicd`, `harness-scripts` | - / - | [ENH-007](enhancements/active/ENH-007-testing-strategy-and-cicd-placement.md) |
-| 🟠 **P2** | `ENH-008` | 🧪 Staged | Automated Multi-Task Lifecycle Tracking & Mandatory Feature Purpose Gate | `quant-architecture`, `quant-pwa`, `harness-scripts` | - / - | [ENH-008](enhancements/active/ENH-008-task-lifecycle-automation-and-purpose-gate.md) |
 | 🟡 **P3** | `ENH-002` | Active | Quant Level Email Attachment PDF Fallback Parser | `quant-level-pipeline` | Low-Med / Low | [ENH-002](enhancements/active/ENH-002-quant-level-pdf-parser.md) |
-| 🟢 **P4** | `ENH-003` | Active | Pipeline Telemetry & Prefect Flow Health Modal | `quant-pwa` | Low / Low | [ENH-003](enhancements/active/ENH-003-pipeline-telemetry-modal.md) |
 
 ### 3. Bugs (`bugs/active/`)
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
-| 🟠 **P2** | `BUG-001` | Active | NAS Staging Container Auto-Lifecycle & Permission Guard | `quant-pwa`, `nas-infra` | High / Low | [BUG-001](bugs/active/BUG-001-nas-staging-lifecycle.md) |
-| 🟡 **P3** | `BUG-002` | Active | Zero-Quote & Missing Ticker Safe Division Guard | `quant-pwa` | Medium / Low | [BUG-002](bugs/active/BUG-002-zero-quote-safe-division.md) |
+| 🟢 **P4** | `BUG-001` | Active | NAS Non-Root SSH Docker Permission Guard | `nas-infra` | Low / Low | [BUG-001](bugs/active/BUG-001-nas-staging-lifecycle.md) |
 
 ---
 
@@ -60,6 +52,8 @@
 | `FEAT-FLOW-01` | Unusual Options Flow Ingestion Pipeline & AI Agent Tool | `v1.1.0` | - | [FEAT-FLOW-01](features/completed/FEAT-FLOW-01-options-flow-pipeline.md) |
 | `FEAT-DB-01` | PostgreSQL 16 + TimescaleDB Migration & Oracle Deprecation | `v1.0.0` | - | [FEAT-DB-01](features/completed/FEAT-DB-01-timescaledb-migration.md) |
 | `FEAT-AGENT-01` | Quant AI Agent Evaluation & Benchmarking Harness | `v1.1.15` | - | [FEAT-AGENT-01](features/completed/FEAT-AGENT-01-eval-benchmark-harness.md) |
+| `FEAT-003` | SEC Filings 10-K/10-Q Material Risk Factor Ingestion | `-` | 2026-12-25 | [FEAT-003](features/completed/FEAT-003-sec-filings-risks.md) |
+| `FEAT-002` | Macroeconomic Events RAG Retrieval & Synthesis | `-` | 2026-12-25 | [FEAT-002](features/completed/FEAT-002-economic-events-rag.md) |
 
 ### 2. Completed Enhancements (`enhancements/completed/`)
 | ID | Summary | Release | Date | Ticket |
@@ -69,7 +63,10 @@
 | `ENH-FLOW-03` | Smart /flow Overload for Single-Day & Ticker Flow | `v1.1.8` | - | [ENH-FLOW-03](enhancements/completed/ENH-FLOW-03-smart-flow-overload.md) |
 | `ENH-DEPLOY-03` | CI-Driven Automated Living Documentation & Architecture Sync | `v1.1.24` | - | [ENH-DEPLOY-03](enhancements/completed/ENH-DEPLOY-03-living-docs-ci-sync.md) |
 | `ENH-DEPLOY-02` | Git Worktree Isolation for Parallel Subagent Fleet | `v1.1.22` | - | [ENH-DEPLOY-02](enhancements/completed/ENH-DEPLOY-02-git-worktree-isolation.md) |
+| `ENH-008` | Automated Multi-Task Lifecycle Tracking & Mandatory Feature Purpose Gate | `harness` | 2026-12-25 | [ENH-008](enhancements/completed/ENH-008-task-lifecycle-automation-and-purpose-gate.md) |
 | `ENH-004` | Version-Control Canonical Root Agent Assets in `quant-architecture` | `v1.3.0` | - | [ENH-004](enhancements/completed/ENH-004-root-agent-assets-git-backup.md) |
+| `ENH-003` | Pipeline Telemetry & Prefect Flow Health Modal | `-` | 2026-12-25 | [ENH-003](enhancements/completed/ENH-003-pipeline-telemetry-modal.md) |
+| `ENH-001` | Watchlist Live 5s Quote & Delta Polling Feed | `-` | 2026-12-25 | [ENH-001](enhancements/completed/ENH-001-watchlist-live-quotes.md) |
 
 ### 3. Completed Bugs (`bugs/completed/`)
 | ID | Summary | Release | Date | Ticket |
@@ -85,3 +82,4 @@
 | `BUG-005` | IBKR GEX/DEX Extraction Accuracy, Constituent Separation & CBOE OCC OI Integration | `v1.1.44` | - | [BUG-005](bugs/completed/BUG-005-ibkr-gexdex-accuracy-and-separation.md) |
 | `BUG-004` | Intraday Candles Timeout & Dates Column KeyError Resolution | `v1.1.42` | - | [BUG-004](bugs/completed/BUG-004-smoke-test-candles-timeout-and-column-keyerror.md) |
 | `BUG-003` | Pipeline Upstream Dependency Synchronization & Table Freshness Fallback | `v1.1.42` | - | [BUG-003](bugs/completed/BUG-003-pipeline-upstream-dependency-sync.md) |
+| `BUG-002` | Zero-Quote & Missing Ticker Safe Division Guard | `-` | 2026-12-25 | [BUG-002](bugs/completed/BUG-002-zero-quote-safe-division.md) |

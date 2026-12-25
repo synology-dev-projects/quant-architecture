@@ -1,15 +1,18 @@
 ---
 id: BUG-002
-type: Bug
 title: Zero-Quote & Missing Ticker Safe Division Guard
 priority: P3
-status: Active
-components: [quant-pwa]
+status: Completed
+components:
+  - quant-pwa
 impact: Medium
 effort: Low
 target_release: v1.1.43
-assignee: QuantFleetCommander
+completed_release: -
+completed_at: 2026-12-25
 created: 2026-10-21
+type: Bug
+assignee: QuantFleetCommander
 ---
 
 # [BUG-002] Zero-Quote & Missing Ticker Safe Division Guard

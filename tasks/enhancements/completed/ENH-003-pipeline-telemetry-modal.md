@@ -1,15 +1,18 @@
 ---
 id: ENH-003
-type: Enhancement
 title: Pipeline Telemetry & Prefect Flow Health Modal
 priority: P4
-status: Active
-components: [quant-pwa]
+status: Completed
+components:
+  - quant-pwa
 impact: Low
 effort: Low
 target_release: v1.2.0
-assignee: QuantFleetCommander
+completed_release: -
+completed_at: 2026-12-25
 created: 2026-10-21
+type: Enhancement
+assignee: QuantFleetCommander
 ---
 
 # [ENH-003] Pipeline Telemetry & Prefect Flow Health Modal

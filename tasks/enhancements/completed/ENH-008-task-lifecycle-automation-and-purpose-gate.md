@@ -3,16 +3,15 @@ id: ENH-008
 title: Automated Multi-Task Lifecycle Tracking & Mandatory Feature Purpose Gate
 category: enhancement
 priority: P2
-status: Staged
+status: Completed
 components:
   - quant-architecture
   - quant-pwa
   - harness-scripts
-claimed_by: racha
-claimed_branch: feat/ENH-008
-claimed_at: "2026-12-25T08:06:03Z"
 staged_sha: 51b4516
 staged_at: "2026-12-25T08:07:12Z"
+completed_release: harness
+completed_at: 2026-12-25
 created: 2026-12-25
 ---
 

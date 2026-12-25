@@ -1,15 +1,19 @@
 ---
 id: FEAT-003
-type: Feature
 title: SEC Filings 10-K/10-Q Material Risk Factor Ingestion
 priority: P4
-status: Active
-components: [sec-filings-pipeline, quant-pwa]
+status: Completed
+components:
+  - sec-filings-pipeline
+  - quant-pwa
 impact: Low-Med
 effort: Med
 target_release: v1.3.0
-assignee: QuantFleetCommander
+completed_release: -
+completed_at: 2026-12-25
 created: 2026-10-21
+type: Feature
+assignee: QuantFleetCommander
 ---
 
 # [FEAT-003] SEC Filings 10-K/10-Q Material Risk Factor Ingestion
