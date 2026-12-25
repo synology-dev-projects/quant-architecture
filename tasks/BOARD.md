@@ -67,7 +67,7 @@ _No tasks currently claimed or staged._
 | `ENH-008` | Automated Multi-Task Lifecycle Tracking & Mandatory Feature Purpose Gate | `harness` | 2026-12-25 | [ENH-008](enhancements/completed/ENH-008-task-lifecycle-automation-and-purpose-gate.md) |
 | `ENH-007` | Testing Strategy Overhaul & CI/CD Placement Audit | `v1.3.7` | 2026-12-25 | [ENH-007](enhancements/completed/ENH-007-testing-strategy-and-cicd-placement.md) |
 | `ENH-006` | Architecture Lint Rules, Module Boundaries & Anti-Bloat Ratchet | `v1.3.0` | 2026-12-25 | [ENH-006](enhancements/completed/ENH-006-architecture-lint-and-ratchet.md) |
-| `ENH-005` | Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs | `v1.3.7` | 2026-12-25 | [ENH-005](enhancements/completed/ENH-005-blast-radius-hard-escalation-triggers.md) |
+| `ENH-005` | Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs | `-` | 2026-12-25 | [ENH-005](enhancements/completed/ENH-005-blast-radius-hard-escalation-triggers.md) |
 | `ENH-004` | Version-Control Canonical Root Agent Assets in `quant-architecture` | `v1.3.0` | - | [ENH-004](enhancements/completed/ENH-004-root-agent-assets-git-backup.md) |
 | `ENH-003` | Pipeline Telemetry & Prefect Flow Health Modal | `-` | 2026-12-25 | [ENH-003](enhancements/completed/ENH-003-pipeline-telemetry-modal.md) |
 | `ENH-001` | Watchlist Live 5s Quote & Delta Polling Feed | `-` | 2026-12-25 | [ENH-001](enhancements/completed/ENH-001-watchlist-live-quotes.md) |

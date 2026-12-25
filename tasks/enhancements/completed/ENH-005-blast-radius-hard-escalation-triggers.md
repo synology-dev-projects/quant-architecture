@@ -9,7 +9,7 @@ components:
   - captain-orchestrator
   - governance
 target_release: v1.1.43
-completed_release: v1.3.7
+completed_release: -
 completed_at: 2026-12-25
 ---
 
