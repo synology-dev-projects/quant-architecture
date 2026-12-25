@@ -45,6 +45,7 @@
 | 🟢 **P4** | `ENH-003` | Pipeline Telemetry & Prefect Flow Health Modal | `quant-pwa` | Low | Low | [ENH-003](enhancements/active/ENH-003-pipeline-telemetry-modal.md) |
 | 🟠 **P2** | `ENH-006` | Architecture Lint Rules, Module Boundaries & Anti-Bloat Ratchet | `quant-pwa`, `common-lib` | High | Low-Med | [ENH-006](enhancements/active/ENH-006-architecture-lint-and-ratchet.md) |
 | 🟠 **P2** | `ENH-007` | Testing Strategy Overhaul & CI/CD Placement Audit | `quant-pwa`, `common-lib`, `cicd` | High | Med | [ENH-007](enhancements/active/ENH-007-testing-strategy-and-cicd-placement.md) |
+| 🟠 **P2** | `ENH-008` | Automated Multi-Task Lifecycle Tracking & Mandatory Feature Purpose Gate | `quant-architecture`, `quant-pwa`, `harness` | High | Low-Med | [ENH-008](enhancements/active/ENH-008-task-lifecycle-automation-and-purpose-gate.md) |
 
 ### 3. 🛡️ Bug Fixes & Resilience Hardening (`bugs/active/`)
 | Priority | ID | Summary & Scope | Components | Impact | Effort | Ticket Spec |
