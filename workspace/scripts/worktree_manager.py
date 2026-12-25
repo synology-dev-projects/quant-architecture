@@ -19,7 +19,7 @@ from typing import Dict, List, Optional, Any
 
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
-KNOWN_REPOS = [
+_STATIC_KNOWN_REPOS = [
     "quant-pwa",
     "common-lib",
     "ibkr-historical-data-pipeline",
@@ -27,11 +27,35 @@ KNOWN_REPOS = [
     "unusual-option-flow-pipeline",
     "gexdex-snapshot-pipeline",
     "market-confluence-pipeline",
+    "economic-events-pipeline",
     "common_config",
     "discord-quant-bot",
     "data-modeler-engine",
     "sec-filings-pipeline",
 ]
+
+
+def _load_known_repos() -> List[str]:
+    """Loads repository list dynamically from system-map.yaml with static fallback."""
+    try:
+        smap_dir = str(WORKSPACE_ROOT / "scripts")
+        if smap_dir not in sys.path:
+            sys.path.insert(0, smap_dir)
+        from system_map import load_fleet_config
+        cfg = load_fleet_config(WORKSPACE_ROOT)
+        repos = []
+        for key in ("tier_1", "tier_2", "tier_3"):
+            for r in cfg.get(key, []):
+                if r not in repos:
+                    repos.append(r)
+        if repos:
+            return repos
+    except Exception:
+        pass
+    return list(_STATIC_KNOWN_REPOS)
+
+
+KNOWN_REPOS = _load_known_repos()
 
 
 def run_git(cmd: List[str], cwd: Path) -> subprocess.CompletedProcess:
@@ -71,16 +95,33 @@ def resolve_repo_path(repo_name_or_path: Optional[str]) -> Path:
 
 
 def ensure_gitignore_worktrees(repo_path: Path) -> None:
-    """Ensures .worktrees is present in .gitignore of the repository."""
+    """Ensures .worktrees/ and .protocol_states/ are present in .gitignore of the repository."""
     gitignore = repo_path / ".gitignore"
-    entry = "\n# Subagent Ephemeral Worktrees (DEPLOY-02)\n.worktrees/\n"
+    entries = [
+        (".worktrees", "\n# Subagent Ephemeral Worktrees (DEPLOY-02)\n.worktrees/\n"),
+        (".protocol_states", "\n# Parallel Protocol Task States\n.protocol_states/\n"),
+    ]
     if gitignore.exists():
         text = gitignore.read_text(encoding="utf-8")
-        if ".worktrees" not in text:
+        additions = [block for token, block in entries if token not in text]
+        if additions:
             with open(gitignore, "a", encoding="utf-8") as f:
-                f.write(entry)
+                for block in additions:
+                    f.write(block)
     else:
-        gitignore.write_text(entry.strip() + "\n", encoding="utf-8")
+        gitignore.write_text("".join(block for _, block in entries).lstrip(), encoding="utf-8")
+
+
+def resolve_branch_name(repo_path: Path, task_id: str, prefix: Optional[str] = None) -> str:
+    """Returns branch name using explicit prefix ('fix' or 'feat'), auto-detecting existing branch when omitted."""
+    if prefix:
+        return f"{prefix}/{task_id}"
+    for candidate_prefix in ("fix", "feat"):
+        candidate = f"{candidate_prefix}/{task_id}"
+        proc = run_git(["branch", "--list", candidate], repo_path)
+        if candidate in proc.stdout:
+            return candidate
+    return f"feat/{task_id}"
 
 
 def get_default_branch(repo_path: Path) -> str:
@@ -99,7 +140,8 @@ def cmd_create(args: argparse.Namespace) -> Dict[str, Any]:
     repo_path = resolve_repo_path(args.repo)
     repo_name = repo_path.name
     task_id = args.task_id.strip()
-    branch_name = f"feat/{task_id}"
+    prefix = getattr(args, "prefix", None) or "feat"
+    branch_name = f"{prefix}/{task_id}"
     base_branch = args.base_branch or get_default_branch(repo_path)
 
     ensure_gitignore_worktrees(repo_path)
@@ -194,7 +236,7 @@ def cmd_merge(args: argparse.Namespace) -> Dict[str, Any]:
     """Merges a task worktree back into target branch (e.g. develop2)."""
     repo_path = resolve_repo_path(args.repo)
     task_id = args.task_id.strip()
-    branch_name = f"feat/{task_id}"
+    branch_name = resolve_branch_name(repo_path, task_id, getattr(args, "prefix", None))
     target_branch = args.target_branch or get_default_branch(repo_path)
     worktree_path = WORKSPACE_ROOT / ".worktrees" / repo_path.name / task_id
 
@@ -254,7 +296,7 @@ def cmd_cleanup(args: argparse.Namespace) -> Dict[str, Any]:
     """Removes a worktree and deletes its feature branch."""
     repo_path = resolve_repo_path(args.repo)
     task_id = args.task_id.strip()
-    branch_name = f"feat/{task_id}"
+    branch_name = resolve_branch_name(repo_path, task_id, getattr(args, "prefix", None))
     worktree_path = WORKSPACE_ROOT / ".worktrees" / repo_path.name / task_id
 
     errors = []
@@ -302,6 +344,7 @@ def main():
     p_create = subparsers.add_parser("create", help="Create a new isolated git worktree")
     p_create.add_argument("--task-id", required=True, help="Unique task/subagent identifier (e.g. TASK-101)")
     p_create.add_argument("--repo", required=True, help="Target repository name or directory path")
+    p_create.add_argument("--prefix", choices=["feat", "fix"], default="feat", help="Branch prefix (default: feat)")
     p_create.add_argument("--base-branch", default=None, help="Base branch to fork from (default: develop2)")
 
     # list
@@ -312,6 +355,7 @@ def main():
     p_merge = subparsers.add_parser("merge", help="Merge task worktree back into target branch")
     p_merge.add_argument("--task-id", required=True, help="Unique task/subagent identifier")
     p_merge.add_argument("--repo", required=True, help="Target repository name or directory path")
+    p_merge.add_argument("--prefix", choices=["feat", "fix"], default=None, help="Branch prefix (auto-detects fix/feat if omitted)")
     p_merge.add_argument("--target-branch", default=None, help="Target branch (default: develop2)")
     p_merge.add_argument("--no-cleanup", action="store_true", help="Skip automatic cleanup after merge")
 
@@ -319,6 +363,7 @@ def main():
     p_clean = subparsers.add_parser("cleanup", help="Remove worktree and delete feature branch")
     p_clean.add_argument("--task-id", required=True, help="Unique task/subagent identifier")
     p_clean.add_argument("--repo", required=True, help="Target repository name or directory path")
+    p_clean.add_argument("--prefix", choices=["feat", "fix"], default=None, help="Branch prefix (auto-detects fix/feat if omitted)")
 
     args = parser.parse_args()
 
