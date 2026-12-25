@@ -37,3 +37,9 @@ Tests accumulate, drift, or become orphaned/brittle when features are added, mov
 2. **Fold & prune:** Fold the 38 gateway + 8 `common-lib` `test_reproduce_*` files into owning slice test files, and graduate or delete the 8 skipped `frontend/tests/*repro*.js` + 4 stray `quant-pwa/tests/*` files.
 3. **Restore local gateway test parity:** Provision `quant-pwa/gateway/.venv` (or containerized runner option in `merge_queue.py`).
 4. **Add 1 live staging E2E smoke probe** on `:8096` (login → `/api/health` → Cockpit data + 0 console errors).
+
+## Stage 3 CI Speedup Plan (Cut 6+ min → ~30–60s Safely)
+1. **Preserve Docker layer cache:** Replace `rm -rf` + `cp -r` + `chmod -R` in `quant-pwa/.github/workflows/deploy.yml` Stage 2 with `rsync -a --delete`, and add BuildKit pip cache mount (`RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt` or `uv pip install --system`) in `quant-pwa/gateway/Dockerfile`.
+2. **Add `.dockerignore`** in `quant-pwa/gateway/` and `quant-pwa/frontend/` to exclude `__pycache__/`, `.pytest_cache/`, `evaluation_reports/`, and `frontend/tests/` from build contexts.
+3. **Parallel & change-scoped builds:** Use `docker compose build --parallel` and skip rebuilding `quant-gateway` + container `pytest` on frontend-only commits (Stage 1 already runs `frontend/tests/run_all.js`).
+4. **Faster container `pytest`:** Mark git/host harness tests (`test_parallel_protocol_and_merge_queue.py`, `test_task_manager_and_purpose_gate.py`) with `@pytest.mark.host_only` (already excluded by `-m "not integration and not host_only"`), and evaluate `pytest-xdist` (`-n 2`, RAM-bounded for Synology NAS).
