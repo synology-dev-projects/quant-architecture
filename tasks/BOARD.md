@@ -6,19 +6,15 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 2 | 6 | 2 | **10** |
-| **Completed / Done** | 8 | 10 | 12 | **30** |
+| **Active / Backlog** | 2 | 3 | 2 | **7** |
+| **Completed / Done** | 8 | 13 | 12 | **33** |
 | **Total Tracked** | 10 | 16 | 14 | **40** |
 
 ---
 
 ## In-Flight Work (Claimed / Staged)
 
-| Priority | ID | Status | Summary | Components | Branch / SHA | Ticket |
-| :---: | :---: | :---: | :--- | :--- | :--- | :--- |
-| 🟠 **P2** | `ENH-005` | 🔨 In Progress | Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs | `protocolgraph.py`, `captain-orchestrator`, `governance` | `feat/ENH-005` | [ENH-005](enhancements/active/ENH-005-blast-radius-hard-escalation-triggers.md) |
-| 🟠 **P2** | `ENH-007` | 🧪 Staged | Testing Strategy Overhaul & CI/CD Placement Audit | `quant-pwa`, `common-lib`, `cicd`, `harness-scripts` | `6635696` | [ENH-007](enhancements/active/ENH-007-testing-strategy-and-cicd-placement.md) |
-| 🟠 **P2** | `ENH-010` | 🔨 In Progress | Prevent Test Bloat and Test Rot Across Refactors & Removals | `quant-pwa`, `common-lib`, `harness-scripts`, `cicd` | `feat/ENH-010` | [ENH-010](enhancements/active/ENH-010-prevent-test-bloat-and-test-rot-across-refactors.md) |
+_No tasks currently claimed or staged._
 
 ---
 
@@ -33,10 +29,7 @@
 ### 2. Enhancements (`enhancements/active/`)
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
-| 🟠 **P2** | `ENH-005` | 🔨 In Progress | Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs | `protocolgraph.py`, `captain-orchestrator`, `governance` | - / - | [ENH-005](enhancements/active/ENH-005-blast-radius-hard-escalation-triggers.md) |
-| 🟠 **P2** | `ENH-007` | 🧪 Staged | Testing Strategy Overhaul & CI/CD Placement Audit | `quant-pwa`, `common-lib`, `cicd`, `harness-scripts` | - / - | [ENH-007](enhancements/active/ENH-007-testing-strategy-and-cicd-placement.md) |
 | 🟠 **P2** | `ENH-009` | Backlog | Project-Wide Architecture Pattern, Naming & Model/Process Contract Spec | `quant-architecture`, `quant-pwa`, `common-lib` | - / - | [ENH-009](enhancements/active/ENH-009-project-wide-architecture-pattern-naming-model-p.md) |
-| 🟠 **P2** | `ENH-010` | 🔨 In Progress | Prevent Test Bloat and Test Rot Across Refactors & Removals | `quant-pwa`, `common-lib`, `harness-scripts`, `cicd` | - / - | [ENH-010](enhancements/active/ENH-010-prevent-test-bloat-and-test-rot-across-refactors.md) |
 | 🟡 **P3** | `ENH-002` | Active | Quant Level Email Attachment PDF Fallback Parser | `quant-level-pipeline` | Low-Med / Low | [ENH-002](enhancements/active/ENH-002-quant-level-pdf-parser.md) |
 | 🟡 **P3** | `ENH-011` | Backlog | Retire CBOE Delayed Data Fallback in IBKR GEX/DEX Extractor | `common-lib`, `quant-pwa` | - / - | [ENH-011](enhancements/active/ENH-011-retire-cboe-delayed-data-fallback-in-ibkr-gex-de.md) |
 
@@ -70,8 +63,11 @@
 | `ENH-FLOW-03` | Smart /flow Overload for Single-Day & Ticker Flow | `v1.1.8` | - | [ENH-FLOW-03](enhancements/completed/ENH-FLOW-03-smart-flow-overload.md) |
 | `ENH-DEPLOY-03` | CI-Driven Automated Living Documentation & Architecture Sync | `v1.1.24` | - | [ENH-DEPLOY-03](enhancements/completed/ENH-DEPLOY-03-living-docs-ci-sync.md) |
 | `ENH-DEPLOY-02` | Git Worktree Isolation for Parallel Subagent Fleet | `v1.1.22` | - | [ENH-DEPLOY-02](enhancements/completed/ENH-DEPLOY-02-git-worktree-isolation.md) |
+| `ENH-010` | Prevent Test Bloat and Test Rot Across Refactors & Removals | `v1.3.7` | 2026-12-25 | [ENH-010](enhancements/completed/ENH-010-prevent-test-bloat-and-test-rot-across-refactors.md) |
 | `ENH-008` | Automated Multi-Task Lifecycle Tracking & Mandatory Feature Purpose Gate | `harness` | 2026-12-25 | [ENH-008](enhancements/completed/ENH-008-task-lifecycle-automation-and-purpose-gate.md) |
+| `ENH-007` | Testing Strategy Overhaul & CI/CD Placement Audit | `v1.3.7` | 2026-12-25 | [ENH-007](enhancements/completed/ENH-007-testing-strategy-and-cicd-placement.md) |
 | `ENH-006` | Architecture Lint Rules, Module Boundaries & Anti-Bloat Ratchet | `v1.3.0` | 2026-12-25 | [ENH-006](enhancements/completed/ENH-006-architecture-lint-and-ratchet.md) |
+| `ENH-005` | Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs | `v1.3.7` | 2026-12-25 | [ENH-005](enhancements/completed/ENH-005-blast-radius-hard-escalation-triggers.md) |
 | `ENH-004` | Version-Control Canonical Root Agent Assets in `quant-architecture` | `v1.3.0` | - | [ENH-004](enhancements/completed/ENH-004-root-agent-assets-git-backup.md) |
 | `ENH-003` | Pipeline Telemetry & Prefect Flow Health Modal | `-` | 2026-12-25 | [ENH-003](enhancements/completed/ENH-003-pipeline-telemetry-modal.md) |
 | `ENH-001` | Watchlist Live 5s Quote & Delta Polling Feed | `-` | 2026-12-25 | [ENH-001](enhancements/completed/ENH-001-watchlist-live-quotes.md) |

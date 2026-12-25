@@ -3,17 +3,16 @@ id: ENH-007
 title: Testing Strategy Overhaul & CI/CD Placement Audit
 category: enhancement
 priority: P2
-status: Staged
+status: Completed
 components:
   - quant-pwa
   - common-lib
   - cicd
   - harness-scripts
-claimed_by: racha
-claimed_branch: feat/ENH-007
-claimed_at: "2026-12-25T08:16:34Z"
 staged_sha: 6635696
 staged_at: "2026-12-25T08:26:04Z"
+completed_release: v1.3.7
+completed_at: 2026-12-25
 created: 2026-12-25
 ---
 

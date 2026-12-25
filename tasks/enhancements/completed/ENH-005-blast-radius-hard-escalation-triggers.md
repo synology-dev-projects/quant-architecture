@@ -3,15 +3,14 @@ id: ENH-005
 title: Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs
 category: enhancement
 priority: P2
-status: In Progress
+status: Completed
 components:
   - protocolgraph.py
   - captain-orchestrator
   - governance
 target_release: v1.1.43
-claimed_by: racha
-claimed_branch: feat/ENH-005
-claimed_at: "2026-12-25T08:14:24Z"
+completed_release: v1.3.7
+completed_at: 2026-12-25
 ---
 
 # ENH-005: Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs

@@ -3,15 +3,16 @@ id: ENH-010
 title: Prevent Test Bloat and Test Rot Across Refactors & Removals
 category: enhancement
 priority: P2
-status: In Progress
+status: Completed
 components:
   - quant-pwa
   - common-lib
   - harness-scripts
   - cicd
-claimed_by: racha
-claimed_branch: feat/ENH-010
-claimed_at: "2026-12-25T09:34:18Z"
+staged_sha: 6f226de
+staged_at: "2026-12-25T09:55:39Z"
+completed_release: v1.3.7
+completed_at: 2026-12-25
 created: 2026-12-25
 ---
 
