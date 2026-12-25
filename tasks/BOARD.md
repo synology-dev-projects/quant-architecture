@@ -35,6 +35,7 @@
 | 🟡 **P3** | `FEAT-001` | Technical Analysis (TA) Indicator Engine & Bar Stream | `common-lib`, `quant-pwa` | Medium | Med | [FEAT-001](features/active/FEAT-001-ta-indicator-engine.md) |
 | 🟡 **P3** | `FEAT-002` | Macroeconomic Events RAG Retrieval & Synthesis | `economic-events-pipeline`, `quant-pwa` | Medium | Med | [FEAT-002](features/active/FEAT-002-economic-events-rag.md) |
 | 🟢 **P4** | `FEAT-003` | SEC Filings 10-K/10-Q Material Risk Factor Ingestion | `sec-filings-pipeline`, `quant-pwa` | Low-Med | Med | [FEAT-003](features/active/FEAT-003-sec-filings-risks.md) |
+| 🟡 **P3** | `FEAT-004` | Proprietary Quant Levels Model (Replace TradingEdge Dependency) | `common-lib`, `quant-level-pipeline`, `quant-pwa` | High | High | [FEAT-004](features/active/FEAT-004-proprietary-quant-levels-model.md) |
 
 ### 2. ⚡ Enhancements (`enhancements/active/`)
 | Priority | ID | Summary & Scope | Components | Impact | Effort | Ticket Spec |

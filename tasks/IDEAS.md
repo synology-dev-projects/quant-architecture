@@ -9,4 +9,4 @@ Unstructured brain-dump space for rough feature ideas, refactors, and tooling th
 - See [ENH-007](enhancements/active/ENH-007-testing-strategy-and-cicd-placement.md) for the testing strategy overhaul & CI/CD placement audit (aligned with parallel worktrees + merge queue).
 
 ## PWA Feature Ideas
-- *(Drop raw bullets here anytime)*
+- See [FEAT-004](features/active/FEAT-004-proprietary-quant-levels-model.md) — reverse-engineer TE quant levels into our own in-house model using TimescaleDB + IBKR data.
