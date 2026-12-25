@@ -23,9 +23,15 @@ Always sequence cross-repository tasks in dependency order (defined canonically 
    python scripts/protocol_graph.py start --type [feature|bug] --name "<task-slug>"
    ```
 2. Evaluate task blast radius and recommend Execution Tier:
-   - **Tier S (Surgical / Solo Track)**: 1 repo, $\le 3$ files. Lead agent implements in-place.
-   - **Tier M (Domain Crew Track)**: 1 repo, multi-layer (FastAPI + PWA UI). Backend + Frontend subagents.
-   - **Tier L (Full Fleet Track)**: 2+ repos. Parallel subagents in isolated git worktrees.
+   - **Tier S (Surgical / Solo Track)**: 1 repo, $\le 3$ files (excluding sensitive paths below). Lead agent implements in-place.
+   - **Tier M (Domain Crew Track)**: 1 repo, multi-layer (FastAPI + PWA UI), or auth/infra sensitive diffs. Backend + Frontend subagents.
+   - **Tier L (Full Fleet Track)**: 2+ repos, or shared database/pool diffs. Parallel subagents in isolated git worktrees.
+   - **Hard Escalation Triggers (`ENH-005` — enforced automatically by `protocol_graph.py`):**
+     | Path Pattern | Min Tier | Mandatory Safety Check |
+     | :--- | :---: | :--- |
+     | `common_lib/database/**`, `common_lib/connectors/postgres.py`, `common_lib/connectors/oracle.py` | **Tier L** | Connection-pool leak probe + `<350MB` NAS RAM watchdog |
+     | `gateway/app/core/auth.py`, `gateway/app/core/security.py` | **Tier M** | Fail-closed API key & `secrets.compare_digest` review |
+     | `Dockerfile*`, `docker-compose*.yml`, `.github/workflows/deploy.yml` | **Tier M** | `<350MB` NAS RAM watchdog & container resource limits |
 3. Draft `implementation_plan.md` bundling scope, exact files, local test commands, and the Recommended Tier.
 4. Obtain user approval (`"approved"` / `python scripts/protocol_graph.py plan-approve --tier <S|M|L>`) before touching source code.
 

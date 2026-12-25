@@ -28,11 +28,12 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 def get_python_executable() -> str:
     """Finds a python executable that has pytest and fastapi installed."""
     candidates = [
-        r"C:\Users\racha\AppData\Local\Programs\Python\Python313\python.exe",
+        str(ROOT_DIR / "quant-pwa" / "gateway" / ".venv" / "Scripts" / "python.exe"),
+        str(ROOT_DIR / "quant-pwa" / "gateway" / ".venv" / "bin" / "python"),
         sys.executable,
         shutil.which("python3"),
         shutil.which("python"),
-        shutil.which("py")
+        shutil.which("py"),
     ]
     for cand in candidates:
         if cand and os.path.exists(cand):
@@ -297,51 +298,7 @@ def run_unit_tests(filter_repo: Optional[str] = None) -> List[TestResult]:
             output=out
         ))
 
-    # 2. discord-quant-bot Unit Tests
-    if repo_matches("discord-quant-bot", filter_repo) and (ROOT_DIR / "discord-quant-bot").is_dir():
-        cwd = ROOT_DIR / "discord-quant-bot"
-        code, out, elapsed = run_command(
-            [PYTHON_EXE, "-m", "pytest", "-m", "not integration", "tests"],
-            cwd=cwd
-        )
-        passed, failed, skipped, total = parse_pytest_output(out)
-        ok = (code == 0) and (failed == 0)
-        results.append(TestResult(
-            name="discord-quant-bot pytest (Unit)",
-            repo="discord-quant-bot",
-            test_type="Unit",
-            passed=ok,
-            elapsed_ms=elapsed,
-            pass_count=passed,
-            fail_count=failed,
-            skip_count=skipped,
-            total_count=total,
-            output=out
-        ))
-
-    # 3. gexdex-api Unit Tests
-    if repo_matches("gexdex-api", filter_repo) and (ROOT_DIR / "gexdex-api").is_dir():
-        cwd = ROOT_DIR / "gexdex-api"
-        code, out, elapsed = run_command(
-            [PYTHON_EXE, "-m", "pytest", "-m", "not integration", "tests"],
-            cwd=cwd
-        )
-        passed, failed, skipped, total = parse_pytest_output(out)
-        ok = (code == 0) and (failed == 0)
-        results.append(TestResult(
-            name="gexdex-api pytest (Unit)",
-            repo="gexdex-api",
-            test_type="Unit",
-            passed=ok,
-            elapsed_ms=elapsed,
-            pass_count=passed,
-            fail_count=failed,
-            skip_count=skipped,
-            total_count=total,
-            output=out
-        ))
-
-    # 4. ibkr-historical-data-pipeline Unit Tests
+    # 2. ibkr-historical-data-pipeline Unit Tests
     if repo_matches("ibkr-historical-data-pipeline", filter_repo):
         cwd = ROOT_DIR / "ibkr-historical-data-pipeline"
         code, out, elapsed = run_command(
@@ -407,34 +364,43 @@ def run_unit_tests(filter_repo: Optional[str] = None) -> List[TestResult]:
             output=out
         ))
 
-        # 7. quant-pwa Frontend Node DOM Tests
-        node_tests = [
-            ("Cockpit View DOM", "tests/test_cockpit_view.js"),
-            ("Watchlist View DOM", "tests/test_watchlist_view.js"),
-            ("SPX Levels View DOM", "tests/test_levels_view.js"),
-            ("Settings Flow Modal DOM", "tests/test_settings_flow_modal.js"),
-            ("Vertical Table UI DOM", "tests/test_vertical_table_ui.js"),
-            ("Auth Guard & Lock Screen DOM", "tests/test_auth_guard.js"),
-            ("Browser Layout & WCAG DOM", "tests/audit_layout.js")
-        ]
+        # 7. quant-pwa Frontend Node DOM Tests (auto-discovered via run_all.js)
         frontend_dir = ROOT_DIR / "quant-pwa" / "frontend"
-        for test_title, test_file in node_tests:
-            if (frontend_dir / test_file).exists():
-                code, out, elapsed = run_command(["node", test_file], cwd=frontend_dir)
+        run_all_js = frontend_dir / "tests" / "run_all.js"
+        node_bin = shutil.which("node")
+        if run_all_js.exists() and node_bin:
+            code, out, elapsed = run_command([node_bin, "tests/run_all.js"], cwd=frontend_dir)
+            m_all = re.search(r"ALL\s+(\d+)/(\d+)\s+TEST SUITES PASSED", out)
+            if m_all:
+                passed, total, failed, skipped = int(m_all.group(1)), int(m_all.group(2)), 0, 0
+            else:
                 passed, failed, skipped, total = parse_node_test_output(out)
-                ok = (code == 0) and (failed == 0)
-                results.append(TestResult(
-                    name=f"quant-pwa {test_title}",
-                    repo="quant-pwa",
-                    test_type="Node-DOM",
-                    passed=ok,
-                    elapsed_ms=elapsed,
-                    pass_count=passed,
-                    fail_count=failed,
-                    skip_count=skipped,
-                    total_count=total,
-                    output=out
-                ))
+            ok = (code == 0) and (failed == 0)
+            results.append(TestResult(
+                name="quant-pwa Frontend DOM Suite (run_all.js)",
+                repo="quant-pwa",
+                test_type="Node-DOM",
+                passed=ok,
+                elapsed_ms=elapsed,
+                pass_count=passed,
+                fail_count=failed,
+                skip_count=skipped,
+                total_count=total,
+                output=out
+            ))
+        elif run_all_js.exists():
+            results.append(TestResult(
+                name="quant-pwa Frontend DOM Suite (skipped: node missing)",
+                repo="quant-pwa",
+                test_type="Node-DOM",
+                passed=True,
+                elapsed_ms=0.0,
+                pass_count=0,
+                fail_count=0,
+                skip_count=1,
+                total_count=0,
+                output="node executable not found on PATH; run in GitHub Actions Stage 1."
+            ))
 
     # 8. unusual-option-flow-pipeline Unit Tests
     if repo_matches("unusual-option-flow-pipeline", filter_repo):

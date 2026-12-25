@@ -6,15 +6,19 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 2 | 4 | 1 | **7** |
+| **Active / Backlog** | 2 | 5 | 1 | **8** |
 | **Completed / Done** | 8 | 9 | 12 | **29** |
-| **Total Tracked** | 10 | 13 | 13 | **36** |
+| **Total Tracked** | 10 | 14 | 13 | **37** |
 
 ---
 
 ## In-Flight Work (Claimed / Staged)
 
-_No tasks currently claimed or staged._
+| Priority | ID | Status | Summary | Components | Branch / SHA | Ticket |
+| :---: | :---: | :---: | :--- | :--- | :--- | :--- |
+| 🟠 **P2** | `ENH-005` | 🔨 In Progress | Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs | `protocolgraph.py`, `captain-orchestrator`, `governance` | `feat/ENH-005` | [ENH-005](enhancements/active/ENH-005-blast-radius-hard-escalation-triggers.md) |
+| 🟠 **P2** | `ENH-006` | 🔨 In Progress | Architecture Lint Rules, Module Boundaries & Anti-Bloat Ratchet | `quant-pwa`, `common-lib`, `harness-scripts` | `feat/ENH-006` | [ENH-006](enhancements/active/ENH-006-architecture-lint-and-ratchet.md) |
+| 🟠 **P2** | `ENH-007` | 🔨 In Progress | Testing Strategy Overhaul & CI/CD Placement Audit | `quant-pwa`, `common-lib`, `cicd`, `harness-scripts` | `feat/ENH-007` | [ENH-007](enhancements/active/ENH-007-testing-strategy-and-cicd-placement.md) |
 
 ---
 
@@ -29,9 +33,10 @@ _No tasks currently claimed or staged._
 ### 2. Enhancements (`enhancements/active/`)
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
-| 🟠 **P2** | `ENH-005` | Backlog | Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs | `protocolgraph.py`, `captain-orchestrator`, `governance` | - / - | [ENH-005](enhancements/active/ENH-005-blast-radius-hard-escalation-triggers.md) |
-| 🟠 **P2** | `ENH-006` | Backlog | Architecture Lint Rules, Module Boundaries & Anti-Bloat Ratchet | `quant-pwa`, `common-lib`, `harness-scripts` | - / - | [ENH-006](enhancements/active/ENH-006-architecture-lint-and-ratchet.md) |
-| 🟠 **P2** | `ENH-007` | Backlog | Testing Strategy Overhaul & CI/CD Placement Audit | `quant-pwa`, `common-lib`, `cicd`, `harness-scripts` | - / - | [ENH-007](enhancements/active/ENH-007-testing-strategy-and-cicd-placement.md) |
+| 🟠 **P2** | `ENH-005` | 🔨 In Progress | Blast-Radius Hard Escalation Triggers for Database, Auth & Infra Diffs | `protocolgraph.py`, `captain-orchestrator`, `governance` | - / - | [ENH-005](enhancements/active/ENH-005-blast-radius-hard-escalation-triggers.md) |
+| 🟠 **P2** | `ENH-006` | 🔨 In Progress | Architecture Lint Rules, Module Boundaries & Anti-Bloat Ratchet | `quant-pwa`, `common-lib`, `harness-scripts` | - / - | [ENH-006](enhancements/active/ENH-006-architecture-lint-and-ratchet.md) |
+| 🟠 **P2** | `ENH-007` | 🔨 In Progress | Testing Strategy Overhaul & CI/CD Placement Audit | `quant-pwa`, `common-lib`, `cicd`, `harness-scripts` | - / - | [ENH-007](enhancements/active/ENH-007-testing-strategy-and-cicd-placement.md) |
+| 🟠 **P2** | `ENH-009` | Backlog | Project-Wide Architecture Pattern, Naming & Model/Process Contract Spec | `quant-architecture`, `quant-pwa`, `common-lib` | - / - | [ENH-009](enhancements/active/ENH-009-project-wide-architecture-pattern-naming-model-p.md) |
 | 🟡 **P3** | `ENH-002` | Active | Quant Level Email Attachment PDF Fallback Parser | `quant-level-pipeline` | Low-Med / Low | [ENH-002](enhancements/active/ENH-002-quant-level-pdf-parser.md) |
 
 ### 3. Bugs (`bugs/active/`)

@@ -42,9 +42,10 @@ exit 0
 
 
 def generate_pre_commit_script(repo_name: str, repo_dir: Path) -> str:
-    """Generates the appropriate pre-commit hook script based on repo characteristics."""
-    secret_gate = """echo "🔒 [0/pre-commit] Scanning staged files for plaintext secrets & credentials..."
-(python "C:/Coding/VSCode/Quant System/scripts/check_secrets.py" || python3 "C:/Coding/VSCode/Quant System/scripts/check_secrets.py")
+    """Generates a fast Tier 1 pre-commit hook script using dynamic workspace paths."""
+    root_posix = ROOT_DIR.as_posix()
+    secret_gate = f"""echo "🔒 [0/pre-commit] Scanning staged files for plaintext secrets & credentials..."
+(python "{root_posix}/scripts/check_secrets.py" || python3 "{root_posix}/scripts/check_secrets.py")
 """
     if repo_name == "quant-architecture":
         return f"""#!/bin/sh
@@ -55,31 +56,69 @@ set -e
 
 {secret_gate}
 echo "🗺️  [pre-commit] Validating system-map.yaml schema and generated docs..."
-(python "C:/Coding/VSCode/Quant System/scripts/system_map.py" check --schema-only || python3 "C:/Coding/VSCode/Quant System/scripts/system_map.py" check --schema-only)
+(python "{root_posix}/scripts/system_map.py" check --schema-only || python3 "{root_posix}/scripts/system_map.py" check --schema-only)
 """
 
     if repo_name == "quant-pwa":
+        return r"""#!/bin/sh
+# ==============================================================================
+# Quant PWA Tier 1 Fast Pre-Commit Hook (changed-slice only)
+# Full offline suites run in scripts/merge_queue.py and GitHub Actions CI.
+# ==============================================================================
+set -e
+
+""" + secret_gate + r"""
+echo "🏛️ [0.5/3] Running Architecture Lint & Anti-Bloat Ratchet..."
+(python3 scripts/arch_lint.py --repo . || python scripts/arch_lint.py --repo .)
+
+echo "🔍 [1/3] Running Version Parity Check..."
+(python3 scripts/bump_version.py --check || python scripts/bump_version.py --check)
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+
+CHANGED_PY_TESTS=$(echo "$STAGED_FILES" | grep -E '^gateway/tests/test_.*\.py$' || true)
+if [ -n "$CHANGED_PY_TESTS" ]; then
+    echo "🧪 [2/3] Running changed gateway pytest slice..."
+    (python -m pytest $CHANGED_PY_TESTS -q --tb=short --maxfail=3 || python3 -m pytest $CHANGED_PY_TESTS -q --tb=short --maxfail=3)
+else
+    echo "ℹ️  [2/3] No staged gateway test files; full suite runs in merge_queue/CI."
+fi
+
+FRONTEND_CHANGED=$(echo "$STAGED_FILES" | grep -E '^frontend/' || true)
+if [ -n "$FRONTEND_CHANGED" ]; then
+    if command -v node >/dev/null 2>&1; then
+        CHANGED_JS_TESTS=$(echo "$STAGED_FILES" | grep -E '^frontend/tests/(test_.*|audit_layout)\.js$' | tr '\n' ',' || true)
+        if [ -n "$CHANGED_JS_TESTS" ]; then
+            echo "🎨 [3/3] Running changed frontend DOM test slice..."
+            node frontend/tests/run_all.js --files "$CHANGED_JS_TESTS"
+        else
+            echo "🎨 [3/3] Running auto-discovered frontend DOM suite..."
+            node frontend/tests/run_all.js
+        fi
+    else
+        echo "⚠️  [3/3] node not found locally; frontend DOM suite enforced in GitHub Actions Stage 1."
+    fi
+else
+    echo "ℹ️  [3/3] No staged frontend changes."
+fi
+
+echo "✅ [pre-commit] Quant PWA Tier 1 fast pre-commit passed!"
+"""
+    elif repo_name == "common-lib":
         return f"""#!/bin/sh
 # ==============================================================================
-# Quant PWA Pre-Commit Test Suite Hook
+# common-lib Pre-Commit Architecture & Test Hook
 # ==============================================================================
 set -e
 
 {secret_gate}
-echo "🔍 [1/4] Running Version Parity Check..."
-(python3 scripts/bump_version.py --check || python scripts/bump_version.py --check)
+echo "🏛️ [1/2] Running Architecture Lint & Anti-Bloat Ratchet..."
+(python3 scripts/arch_lint.py --repo . || python scripts/arch_lint.py --repo .)
 
-echo "🧪 [2/4] Running Gateway Pytest Suite..."
-(pytest gateway/tests/ || python -m pytest gateway/tests/ || python3 -m pytest gateway/tests/)
+echo "🧪 [2/2] Running Pytest Suite for common-lib..."
+(pytest tests/ -v || python -m pytest tests/ -v || python3 -m pytest tests/ -v)
 
-echo "🎨 [3/4] Running Settings Flow Modal DOM Tests..."
-node frontend/tests/test_settings_flow_modal.js
-
-echo "🎨 [4/4] Running Cockpit & Table DOM Tests..."
-node frontend/tests/test_cockpit_view.js
-node frontend/tests/test_vertical_table_ui.js
-
-echo "✅ [pre-commit] All Quant PWA pre-commit gates passed successfully!"
+echo "✅ [pre-commit] All common-lib pre-commit gates passed!"
 """
     elif (repo_dir / "tests").is_dir():
         return f"""#!/bin/sh

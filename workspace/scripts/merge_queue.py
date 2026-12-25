@@ -174,22 +174,44 @@ def run_preflight_checks(
             if not ok:
                 return False, results
 
-    # 2. Frontend layout audit if frontend files changed in this branch
+    # 2. Frontend DOM & layout suite if frontend files changed in this branch
     diff_proc = run_cmd(["git", "diff", "--name-only", f"{target_branch}...HEAD"], worktree_path)
     changed_files = [line.strip() for line in (diff_proc.stdout or "").splitlines() if line.strip()]
     frontend_touched = any(f.startswith("frontend/") for f in changed_files)
+    run_all_js = worktree_path / "frontend" / "tests" / "run_all.js"
     audit_js = worktree_path / "tests" / "audit_layout.js"
-    if frontend_touched and audit_js.exists():
-        proc = run_cmd(["node", str(audit_js)], worktree_path)
-        ok = proc.returncode == 0
-        results.append({
-            "check": "audit_layout.js",
-            "passed": ok,
-            "returncode": proc.returncode,
-            "output_tail": ((proc.stdout or "") + (proc.stderr or ""))[-800:],
-        })
-        if not ok:
-            return False, results
+    if frontend_touched and (run_all_js.exists() or audit_js.exists()):
+        node_bin = shutil.which("node")
+        if not node_bin:
+            results.append({
+                "check": "frontend/tests/run_all.js",
+                "passed": True,
+                "skipped": True,
+                "returncode": 0,
+                "output_tail": "node not installed locally; frontend DOM suite enforced in GitHub Actions Stage 1.",
+            })
+        elif run_all_js.exists():
+            proc = run_cmd([node_bin, str(run_all_js)], worktree_path / "frontend")
+            ok = proc.returncode == 0
+            results.append({
+                "check": "frontend/tests/run_all.js",
+                "passed": ok,
+                "returncode": proc.returncode,
+                "output_tail": ((proc.stdout or "") + (proc.stderr or ""))[-1200:],
+            })
+            if not ok:
+                return False, results
+        else:
+            proc = run_cmd([node_bin, str(audit_js)], worktree_path)
+            ok = proc.returncode == 0
+            results.append({
+                "check": "audit_layout.js",
+                "passed": ok,
+                "returncode": proc.returncode,
+                "output_tail": ((proc.stdout or "") + (proc.stderr or ""))[-800:],
+            })
+            if not ok:
+                return False, results
 
     # 3. Version parity check if present
     bump_script = worktree_path / "scripts" / "bump_version.py"
@@ -201,6 +223,22 @@ def run_preflight_checks(
             "passed": ok,
             "returncode": proc.returncode,
             "output_tail": ((proc.stdout or "") + (proc.stderr or ""))[-500:],
+        })
+        if not ok:
+            return False, results
+
+    # 4. Architecture lint & anti-bloat ratchet (ENH-006)
+    arch_script = worktree_path / "scripts" / "arch_lint.py"
+    if not arch_script.exists():
+        arch_script = DEFAULT_WORKSPACE_ROOT / "scripts" / "arch_lint.py"
+    if arch_script.exists() and (worktree_path / ".arch_baseline.json").exists():
+        proc = run_cmd([py_bin, str(arch_script), "--repo", str(worktree_path), "--json"], worktree_path)
+        ok = proc.returncode == 0
+        results.append({
+            "check": "arch_lint",
+            "passed": ok,
+            "returncode": proc.returncode,
+            "output_tail": ((proc.stdout or "") + (proc.stderr or ""))[-1000:],
         })
         if not ok:
             return False, results
