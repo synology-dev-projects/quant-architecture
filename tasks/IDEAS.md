@@ -1,0 +1,11 @@
+# Quant PWA Ideas Scratchpad
+
+Unstructured brain-dump space for rough feature ideas, refactors, and tooling thoughts. Promote solid items into `tasks/features/active/` or `tasks/enhancements/active/` and link in `BOARD.md`.
+
+---
+
+## Harness & Architecture
+- See [ENH-006](enhancements/active/ENH-006-architecture-lint-and-ratchet.md) for the anti-bloat ratchet, god-file baseline, and module boundary lint rules.
+
+## PWA Feature Ideas
+- *(Drop raw bullets here anytime)*

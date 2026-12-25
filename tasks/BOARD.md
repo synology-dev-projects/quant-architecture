@@ -42,6 +42,7 @@
 | 🟠 **P2** | `ENH-001` | Watchlist Live 5s Quote & Delta Polling Feed | `quant-pwa` | High | Low | [ENH-001](enhancements/active/ENH-001-watchlist-live-quotes.md) |
 | 🟡 **P3** | `ENH-002` | Quant Level Email Attachment PDF Fallback Parser | `quant-level-pipeline` | Low-Med | Low | [ENH-002](enhancements/active/ENH-002-quant-level-pdf-parser.md) |
 | 🟢 **P4** | `ENH-003` | Pipeline Telemetry & Prefect Flow Health Modal | `quant-pwa` | Low | Low | [ENH-003](enhancements/active/ENH-003-pipeline-telemetry-modal.md) |
+| 🟠 **P2** | `ENH-006` | Architecture Lint Rules, Module Boundaries & Anti-Bloat Ratchet | `quant-pwa`, `common-lib` | High | Low-Med | [ENH-006](enhancements/active/ENH-006-architecture-lint-and-ratchet.md) |
 
 ### 3. 🛡️ Bug Fixes & Resilience Hardening (`bugs/active/`)
 | Priority | ID | Summary & Scope | Components | Impact | Effort | Ticket Spec |
