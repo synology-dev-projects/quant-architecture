@@ -17,6 +17,7 @@ Zero external dependencies - standard library only.
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,15 @@ from typing import Any, Dict, List, Optional, Tuple
 
 
 DEFAULT_WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
+TICKET_ID_RE = re.compile(r"^(FEAT|ENH|BUG)-[A-Z0-9-]+$", re.IGNORECASE)
+
+
+def _sync_task_status(workspace_root: Path, args: List[str]) -> None:
+    """Best-effort lifecycle transition hook into scripts/task_manager.py."""
+    tm_script = workspace_root / "scripts" / "task_manager.py"
+    if not tm_script.exists():
+        return
+    run_cmd([sys.executable, str(tm_script), *args, "--workspace-root", str(workspace_root)], workspace_root)
 
 
 def run_cmd(cmd: List[str], cwd: Path) -> subprocess.CompletedProcess:
@@ -351,6 +361,9 @@ def _land_single_locked(
     if not no_cleanup:
         cleanup_info = _cleanup_task(workspace_root, repo_path, task_id, branch_name, worktree_path)
 
+    if TICKET_ID_RE.match(task_id):
+        _sync_task_status(workspace_root, ["stage", "--id", task_id, "--sha", commit_sha])
+
     return {
         "status": "success",
         "action": "landed",
@@ -441,6 +454,12 @@ def cmd_revert(args: argparse.Namespace) -> Dict[str, Any]:
                 "status": "error",
                 "message": f"Revert failed for '{sha}': {(rev_proc.stderr or rev_proc.stdout).strip()}",
             }
+
+        msg_proc = run_cmd(["git", "log", "-1", "--format=%s", sha], repo_path)
+        reverted_msg = (msg_proc.stdout or "").strip()
+        m_tid = re.match(r"^(?:fix|feat)\(((?:FEAT|ENH|BUG)-[A-Z0-9-]+)\):", reverted_msg, re.IGNORECASE)
+        if m_tid:
+            _sync_task_status(ws_root, ["claim", "--id", m_tid.group(1), "--force"])
 
         new_sha_proc = run_cmd(["git", "rev-parse", "--short", "HEAD"], repo_path)
         return {

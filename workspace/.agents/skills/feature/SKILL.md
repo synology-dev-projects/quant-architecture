@@ -20,7 +20,12 @@ Whenever the user requests a new feature, architecture capability, or functional
    python scripts/protocol_graph.py status
    ```
 3. Conduct targeted scoping: auto-infer requirements from ticket spec (`BOARD.md`) or interview user if ambiguous.
-4. Calculate workload blast radius (Tier S, Tier M, Tier L).
+4. **Mandatory "Judge My Purpose" Gate (Anti-Vibecoding Check):**
+   - For every feature ticket (`FEAT-*`), capture the 4 intention fields (`problem_statement`, `expected_impact`, `usage_frequency`, `maintenance_cost`) via `scripts/task_manager.py judge`.
+   - Check `quant-architecture/system-map.yaml` for existing overlap.
+   - Deliver a blunt Staff-Engineer verdict: **`SHIP`**, **`DEFER`**, or **`KILL`** (push back explicitly if the feature duplicates existing functionality, has low usage frequency, or adds unjustified maintenance/NAS RAM overhead).
+   - `protocol_graph.py --task <ID> plan-approve` blocks unless `purpose_verdict == SHIP` (or user explicitly authorizes `--override-purpose`).
+5. Calculate workload blast radius (Tier S, Tier M, Tier L).
 
 ## Phase 1: Implementation Plan & User Approval Gate (HARD GATE 1)
 1. Draft or update `implementation_plan.md` bundling:

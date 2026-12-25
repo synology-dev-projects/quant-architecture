@@ -9,6 +9,7 @@ When leading a task across the Quant System:
 
 ## 1. Intake Context & Dependency Order
 Read `quant-architecture/system-map.yaml` first during `PHASE_0_INTAKE` to identify exact affected repos, REST routes, MCP tools, and TimescaleDB tables before scoping or computing blast radius.
+Check active claimed tasks first (`python scripts/task_manager.py list`) so parallel agent sessions never duplicate work. Claim ticket IDs automatically via `python scripts/protocol_graph.py --task <TICKET-ID> start --type [feature|bug] --name "<slug>"`.
 
 Always sequence cross-repository tasks in dependency order (defined canonically in `system-map.yaml`):
 1. **Core Library:** `common-lib` / `common_config`
