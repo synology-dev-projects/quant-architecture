@@ -6,6 +6,7 @@ Unstructured brain-dump space for rough feature ideas, refactors, and tooling th
 
 ## Harness & Architecture
 - See [ENH-006](enhancements/active/ENH-006-architecture-lint-and-ratchet.md) for the anti-bloat ratchet, god-file baseline, and module boundary lint rules.
+- See [ENH-007](enhancements/active/ENH-007-testing-strategy-and-cicd-placement.md) for the testing strategy overhaul & CI/CD placement audit (aligned with parallel worktrees + merge queue).
 
 ## PWA Feature Ideas
 - *(Drop raw bullets here anytime)*
