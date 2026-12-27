@@ -14,7 +14,9 @@
 
 ## In-Flight Work (Claimed / Staged)
 
-_No tasks currently claimed or staged._
+| Priority | ID | Status | Summary | Components | Branch / SHA | Ticket |
+| :---: | :---: | :---: | :--- | :--- | :--- | :--- |
+| 🟡 **P3** | `FEAT-004` | 🧪 Staged | Proprietary Quant Levels Model (Replace TradingEdge Dependency) | `common-lib`, `gexdex-snapshot-pipeline`, `quant-level-pipeline`, `quant-pwa` | `1d4abd2` | [FEAT-004](features/active/FEAT-004-proprietary-quant-levels-model.md) |
 
 ---
 
@@ -24,7 +26,7 @@ _No tasks currently claimed or staged._
 | Priority | ID | Status | Summary | Components | Purpose Verdict | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
 | 🟡 **P3** | `FEAT-001` | Active | Technical Analysis Indicator Engine & Bar Stream | `common-lib`, `quant-pwa` | PENDING | [FEAT-001](features/active/FEAT-001-ta-indicator-engine.md) |
-| 🟡 **P3** | `FEAT-004` | Backlog | Proprietary Quant Levels Model (Replace TradingEdge Dependency) | `common-lib`, `gexdex-snapshot-pipeline`, `quant-level-pipeline`, `quant-pwa` | PENDING | [FEAT-004](features/active/FEAT-004-proprietary-quant-levels-model.md) |
+| 🟡 **P3** | `FEAT-004` | 🧪 Staged | Proprietary Quant Levels Model (Replace TradingEdge Dependency) | `common-lib`, `gexdex-snapshot-pipeline`, `quant-level-pipeline`, `quant-pwa` | SHIP | [FEAT-004](features/active/FEAT-004-proprietary-quant-levels-model.md) |
 
 ### 2. Enhancements (`enhancements/active/`)
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
