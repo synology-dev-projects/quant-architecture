@@ -3,17 +3,16 @@ id: FEAT-004
 title: Proprietary Quant Levels Model (Replace TradingEdge Dependency)
 category: feature
 priority: P3
-status: Staged
+status: Completed
 components:
   - common-lib
   - gexdex-snapshot-pipeline
   - quant-level-pipeline
   - quant-pwa
-claimed_by: racha
-claimed_branch: feat/FEAT-004
-claimed_at: "2026-12-27T09:51:04Z"
 staged_sha: 1d4abd2
 staged_at: "2026-12-27T10:26:00Z"
+completed_release: v1.3.8
+completed_at: 2026-12-28
 problem_statement: TradingEdge SPX quant levels are static, opaque, and lack end-of-day close probabilities needed for same-day 1-2 DTE options analysis.
 expected_impact: Self-hosted SPX structural zones with IV-anchored 4-factor calibrated P(Close > Level) probabilities, benchmarked out-of-sample via Brier Score and ECE.
 usage_frequency: daily

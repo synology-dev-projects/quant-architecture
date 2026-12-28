@@ -6,17 +6,15 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 2 | 3 | 3 | **8** |
-| **Completed / Done** | 8 | 13 | 12 | **33** |
+| **Active / Backlog** | 1 | 3 | 3 | **7** |
+| **Completed / Done** | 9 | 13 | 12 | **34** |
 | **Total Tracked** | 10 | 16 | 15 | **41** |
 
 ---
 
 ## In-Flight Work (Claimed / Staged)
 
-| Priority | ID | Status | Summary | Components | Branch / SHA | Ticket |
-| :---: | :---: | :---: | :--- | :--- | :--- | :--- |
-| 🟡 **P3** | `FEAT-004` | 🧪 Staged | Proprietary Quant Levels Model (Replace TradingEdge Dependency) | `common-lib`, `gexdex-snapshot-pipeline`, `quant-level-pipeline`, `quant-pwa` | `1d4abd2` | [FEAT-004](features/active/FEAT-004-proprietary-quant-levels-model.md) |
+_No tasks currently claimed or staged._
 
 ---
 
@@ -26,7 +24,6 @@
 | Priority | ID | Status | Summary | Components | Purpose Verdict | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
 | 🟡 **P3** | `FEAT-001` | Active | Technical Analysis Indicator Engine & Bar Stream | `common-lib`, `quant-pwa` | PENDING | [FEAT-001](features/active/FEAT-001-ta-indicator-engine.md) |
-| 🟡 **P3** | `FEAT-004` | 🧪 Staged | Proprietary Quant Levels Model (Replace TradingEdge Dependency) | `common-lib`, `gexdex-snapshot-pipeline`, `quant-level-pipeline`, `quant-pwa` | SHIP | [FEAT-004](features/active/FEAT-004-proprietary-quant-levels-model.md) |
 
 ### 2. Enhancements (`enhancements/active/`)
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
@@ -55,6 +52,7 @@
 | `FEAT-FLOW-01` | Unusual Options Flow Ingestion Pipeline & AI Agent Tool | `v1.1.0` | - | [FEAT-FLOW-01](features/completed/FEAT-FLOW-01-options-flow-pipeline.md) |
 | `FEAT-DB-01` | PostgreSQL 16 + TimescaleDB Migration & Oracle Deprecation | `v1.0.0` | - | [FEAT-DB-01](features/completed/FEAT-DB-01-timescaledb-migration.md) |
 | `FEAT-AGENT-01` | Quant AI Agent Evaluation & Benchmarking Harness | `v1.1.15` | - | [FEAT-AGENT-01](features/completed/FEAT-AGENT-01-eval-benchmark-harness.md) |
+| `FEAT-004` | Proprietary Quant Levels Model (Replace TradingEdge Dependency) | `v1.3.8` | 2026-12-28 | [FEAT-004](features/completed/FEAT-004-proprietary-quant-levels-model.md) |
 | `FEAT-003` | SEC Filings 10-K/10-Q Material Risk Factor Ingestion | `-` | 2026-12-25 | [FEAT-003](features/completed/FEAT-003-sec-filings-risks.md) |
 | `FEAT-002` | Macroeconomic Events RAG Retrieval & Synthesis | `-` | 2026-12-25 | [FEAT-002](features/completed/FEAT-002-economic-events-rag.md) |
 
