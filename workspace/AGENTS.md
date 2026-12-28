@@ -15,7 +15,7 @@
 
 3. **Streamlined Human-in-the-Loop (HITL) Checkpoints**:
    - **Gate 1 (Plan & Tier Approval - HARD STOP)**: Captain drafts `implementation_plan.md` bundling the task scope, exact file diffs, and recommended Execution Tier (S/M/L). Zero code touched until explicit user approval (`"approved"` / `python scripts/protocol_graph.py plan-approve --tier <S|M|L>`).
-   - **Gate 2 (Live Staging :8096 Visual Check & Master Promotion - HARD STOP)**: Changes deployed to `develop2` (Staging, port `:8096`). Execution HALTS for user's manual visual inspection of the live site. Promotion to `master` strictly requires explicit human authorization (`"push to prod"` / `python scripts/protocol_graph.py prod-authorize`).
+   - **Gate 2 (Live Staging :8096 Visual Check & Master Promotion - HARD STOP)**: Changes deployed to `develop2` (Staging, port `:8096`). **Before reporting a build as staged or ready for Gate 2 visual inspection / production promotion**, the agent MUST verify that GitHub Actions CI for ALL pushed repos on `develop2` completed with status `success` (`gh run list` / `python scripts/verify_fleet.py --branch develop2`). Never report a push as "ready on staging" while CI is still running or failed. Execution HALTS for user's manual visual inspection of the live site. Promotion to `master` strictly requires explicit human authorization (`"push to prod"` / `python scripts/protocol_graph.py prod-authorize`).
 
 4. **Staging Defect Intercept Mandate**:
    - If an issue or defect is discovered on Staging (`:8096`) or at the Production Gate, immediately spawn a nested defect workflow (`python scripts/protocol_graph.py staging-bug --name "<issue>"`).
