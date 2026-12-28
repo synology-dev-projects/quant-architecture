@@ -69,11 +69,11 @@ set -e
 
 """ + secret_gate + r"""
 echo "🏛️ [0.5/3] Running Architecture Lint & Anti-Bloat Ratchet..."
-PY_BIN=$(command -v python3 || command -v python)
+if python --version >/dev/null 2>&1; then PY_BIN="python"; else PY_BIN="python3"; fi
 "$PY_BIN" scripts/arch_lint.py --repo .
 
 echo "🔍 [1/3] Running Version Parity Check..."
-(python3 scripts/bump_version.py --check || python scripts/bump_version.py --check)
+"$PY_BIN" scripts/bump_version.py --check
 
 STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
 
@@ -114,7 +114,7 @@ set -e
 
 {secret_gate}
 echo "🏛️ [1/2] Running Architecture Lint & Anti-Bloat Ratchet..."
-PY_BIN=$(command -v python3 || command -v python)
+if python --version >/dev/null 2>&1; then PY_BIN="python"; else PY_BIN="python3"; fi
 "$PY_BIN" scripts/arch_lint.py --repo .
 
 echo "🧪 [2/2] Running Pytest Suite for common-lib..."
