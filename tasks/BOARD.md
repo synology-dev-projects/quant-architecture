@@ -6,9 +6,9 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 4 | 3 | 3 | **10** |
+| **Active / Backlog** | 4 | 4 | 3 | **11** |
 | **Completed / Done** | 9 | 13 | 12 | **34** |
-| **Total Tracked** | 13 | 16 | 15 | **44** |
+| **Total Tracked** | 13 | 17 | 15 | **45** |
 
 ---
 
@@ -35,6 +35,7 @@
 ### 2. Enhancements (`enhancements/active/`)
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
+| 🔴 **P1** | `ENH-012` | Backlog | Bloombergify Entire Quant PWA UI & Enforce Unified Design System | `quant-pwa/frontend`, `.agents/rules`, `.agents/skills` | - / - | [ENH-012](enhancements/active/ENH-012-bloombergify-entire-quant-pwa-ui-enforce-unified.md) |
 | 🟠 **P2** | `ENH-009` | Backlog | Project-Wide Architecture Pattern, Naming & Model/Process Contract Spec | `quant-architecture`, `quant-pwa`, `common-lib` | - / - | [ENH-009](enhancements/active/ENH-009-project-wide-architecture-pattern-naming-model-p.md) |
 | 🟡 **P3** | `ENH-002` | Active | Quant Level Email Attachment PDF Fallback Parser | `quant-level-pipeline` | Low-Med / Low | [ENH-002](enhancements/active/ENH-002-quant-level-pdf-parser.md) |
 | 🟡 **P3** | `ENH-011` | Backlog | Retire CBOE Delayed Data Fallback in IBKR GEX/DEX Extractor | `common-lib`, `quant-pwa` | - / - | [ENH-011](enhancements/active/ENH-011-retire-cboe-delayed-data-fallback-in-ibkr-gex-de.md) |
