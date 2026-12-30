@@ -6,15 +6,19 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 1 | 3 | 3 | **7** |
+| **Active / Backlog** | 4 | 3 | 3 | **10** |
 | **Completed / Done** | 9 | 13 | 12 | **34** |
-| **Total Tracked** | 10 | 16 | 15 | **41** |
+| **Total Tracked** | 13 | 16 | 15 | **44** |
 
 ---
 
 ## In-Flight Work (Claimed / Staged)
 
-_No tasks currently claimed or staged._
+| Priority | ID | Status | Summary | Components | Branch / SHA | Ticket |
+| :---: | :---: | :---: | :--- | :--- | :--- | :--- |
+| 🟠 **P2** | `FEAT-005` | 🔨 In Progress | Sector Rotation RRG, Performance & Momentum Tab | `common-lib`, `quant-pwa` | `feat/FEAT-005` | [FEAT-005](features/active/FEAT-005-sector-rotation-rrg-performance-momentum-tab.md) |
+| 🟠 **P2** | `FEAT-006` | 🔨 In Progress | Sector Rotation Frontend Tab (RRG, Performance & Momentum UI) | `quant-pwa` | `feat/FEAT-006` | [FEAT-006](features/active/FEAT-006-sector-rotation-frontend-tab-rrg-performance-mom.md) |
+| 🟠 **P2** | `FEAT-007` | 🔨 In Progress | Sector Rotation 2-Sentence AI Summary Banner | `quant-pwa` | `feat/FEAT-007` | [FEAT-007](features/active/FEAT-007-sector-rotation-2-sentence-ai-summary-banner.md) |
 
 ---
 
@@ -23,6 +27,9 @@ _No tasks currently claimed or staged._
 ### 1. Features (`features/active/`)
 | Priority | ID | Status | Summary | Components | Purpose Verdict | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
+| 🟠 **P2** | `FEAT-005` | 🔨 In Progress | Sector Rotation RRG, Performance & Momentum Tab | `common-lib`, `quant-pwa` | SHIP | [FEAT-005](features/active/FEAT-005-sector-rotation-rrg-performance-momentum-tab.md) |
+| 🟠 **P2** | `FEAT-006` | 🔨 In Progress | Sector Rotation Frontend Tab (RRG, Performance & Momentum UI) | `quant-pwa` | SHIP | [FEAT-006](features/active/FEAT-006-sector-rotation-frontend-tab-rrg-performance-mom.md) |
+| 🟠 **P2** | `FEAT-007` | 🔨 In Progress | Sector Rotation 2-Sentence AI Summary Banner | `quant-pwa` | SHIP | [FEAT-007](features/active/FEAT-007-sector-rotation-2-sentence-ai-summary-banner.md) |
 | 🟡 **P3** | `FEAT-001` | Active | Technical Analysis Indicator Engine & Bar Stream | `common-lib`, `quant-pwa` | PENDING | [FEAT-001](features/active/FEAT-001-ta-indicator-engine.md) |
 
 ### 2. Enhancements (`enhancements/active/`)
