@@ -6,8 +6,8 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 4 | 3 | 3 | **10** |
-| **Completed / Done** | 9 | 14 | 12 | **35** |
+| **Active / Backlog** | 1 | 3 | 3 | **7** |
+| **Completed / Done** | 12 | 14 | 12 | **38** |
 | **Total Tracked** | 13 | 17 | 15 | **45** |
 
 ---
@@ -16,9 +16,7 @@
 
 | Priority | ID | Status | Summary | Components | Branch / SHA | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :--- | :--- |
-| 🟠 **P2** | `FEAT-005` | 🔨 In Progress | Sector Rotation RRG, Performance & Momentum Tab | `common-lib`, `quant-pwa` | `feat/FEAT-005` | [FEAT-005](features/active/FEAT-005-sector-rotation-rrg-performance-momentum-tab.md) |
-| 🟠 **P2** | `FEAT-006` | 🔨 In Progress | Sector Rotation Frontend Tab (RRG, Performance & Momentum UI) | `quant-pwa` | `feat/FEAT-006` | [FEAT-006](features/active/FEAT-006-sector-rotation-frontend-tab-rrg-performance-mom.md) |
-| 🟠 **P2** | `FEAT-007` | 🔨 In Progress | Sector Rotation 2-Sentence AI Summary Banner | `quant-pwa` | `feat/FEAT-007` | [FEAT-007](features/active/FEAT-007-sector-rotation-2-sentence-ai-summary-banner.md) |
+| 🟠 **P2** | `BUG-013` | 🔨 In Progress | Stage 1.5 self-hosted runner deadlock when quant-pwa master holds runner while waiting on queued common-lib | `quant-pwa`, `cicd` | `fix/BUG-013` | [BUG-013](bugs/active/BUG-013-stage-1-5-self-hosted-runner-deadlock-when-quant.md) |
 
 ---
 
@@ -27,9 +25,6 @@
 ### 1. Features (`features/active/`)
 | Priority | ID | Status | Summary | Components | Purpose Verdict | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
-| 🟠 **P2** | `FEAT-005` | 🔨 In Progress | Sector Rotation RRG, Performance & Momentum Tab | `common-lib`, `quant-pwa` | SHIP | [FEAT-005](features/active/FEAT-005-sector-rotation-rrg-performance-momentum-tab.md) |
-| 🟠 **P2** | `FEAT-006` | 🔨 In Progress | Sector Rotation Frontend Tab (RRG, Performance & Momentum UI) | `quant-pwa` | SHIP | [FEAT-006](features/active/FEAT-006-sector-rotation-frontend-tab-rrg-performance-mom.md) |
-| 🟠 **P2** | `FEAT-007` | 🔨 In Progress | Sector Rotation 2-Sentence AI Summary Banner | `quant-pwa` | SHIP | [FEAT-007](features/active/FEAT-007-sector-rotation-2-sentence-ai-summary-banner.md) |
 | 🟡 **P3** | `FEAT-001` | Active | Technical Analysis Indicator Engine & Bar Stream | `common-lib`, `quant-pwa` | PENDING | [FEAT-001](features/active/FEAT-001-ta-indicator-engine.md) |
 
 ### 2. Enhancements (`enhancements/active/`)
@@ -43,7 +38,7 @@
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
 | 🟠 **P2** | `BUG-012` | Backlog | IBKR Gateway Silent Disconnects & Missing Outage Alerting | `common-lib`, `quant-pwa`, `nas-infra` | - / - | [BUG-012](bugs/active/BUG-012-ibkr-gateway-silent-disconnects-missing-outage-a.md) |
-| 🟠 **P2** | `BUG-013` | Backlog | Stage 1.5 self-hosted runner deadlock when quant-pwa master holds runner while waiting on queued common-lib | `quant-pwa`, `cicd` | - / - | [BUG-013](bugs/active/BUG-013-stage-1-5-self-hosted-runner-deadlock-when-quant.md) |
+| 🟠 **P2** | `BUG-013` | 🔨 In Progress | Stage 1.5 self-hosted runner deadlock when quant-pwa master holds runner while waiting on queued common-lib | `quant-pwa`, `cicd` | - / - | [BUG-013](bugs/active/BUG-013-stage-1-5-self-hosted-runner-deadlock-when-quant.md) |
 | 🟢 **P4** | `BUG-001` | Active | NAS Non-Root SSH Docker Permission Guard | `nas-infra` | Low / Low | [BUG-001](bugs/active/BUG-001-nas-staging-lifecycle.md) |
 
 ---
@@ -59,6 +54,9 @@
 | `FEAT-FLOW-01` | Unusual Options Flow Ingestion Pipeline & AI Agent Tool | `v1.1.0` | - | [FEAT-FLOW-01](features/completed/FEAT-FLOW-01-options-flow-pipeline.md) |
 | `FEAT-DB-01` | PostgreSQL 16 + TimescaleDB Migration & Oracle Deprecation | `v1.0.0` | - | [FEAT-DB-01](features/completed/FEAT-DB-01-timescaledb-migration.md) |
 | `FEAT-AGENT-01` | Quant AI Agent Evaluation & Benchmarking Harness | `v1.1.15` | - | [FEAT-AGENT-01](features/completed/FEAT-AGENT-01-eval-benchmark-harness.md) |
+| `FEAT-007` | Sector Rotation 2-Sentence AI Summary Banner | `v1.3.9` | 2026-12-31 | [FEAT-007](features/completed/FEAT-007-sector-rotation-2-sentence-ai-summary-banner.md) |
+| `FEAT-006` | Sector Rotation Frontend Tab (RRG, Performance & Momentum UI) | `v1.3.9` | 2026-12-31 | [FEAT-006](features/completed/FEAT-006-sector-rotation-frontend-tab-rrg-performance-mom.md) |
+| `FEAT-005` | Sector Rotation RRG, Performance & Momentum Tab | `v1.3.9` | 2026-12-31 | [FEAT-005](features/completed/FEAT-005-sector-rotation-rrg-performance-momentum-tab.md) |
 | `FEAT-004` | Proprietary Quant Levels Model (Replace TradingEdge Dependency) | `v1.3.8` | 2026-12-28 | [FEAT-004](features/completed/FEAT-004-proprietary-quant-levels-model.md) |
 | `FEAT-003` | SEC Filings 10-K/10-Q Material Risk Factor Ingestion | `-` | 2026-12-25 | [FEAT-003](features/completed/FEAT-003-sec-filings-risks.md) |
 | `FEAT-002` | Macroeconomic Events RAG Retrieval & Synthesis | `-` | 2026-12-25 | [FEAT-002](features/completed/FEAT-002-economic-events-rag.md) |

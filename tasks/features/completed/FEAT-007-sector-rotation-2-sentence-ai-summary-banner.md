@@ -3,12 +3,11 @@ id: FEAT-007
 title: Sector Rotation 2-Sentence AI Summary Banner
 category: feature
 priority: P2
-status: In Progress
+status: Completed
 components:
   - quant-pwa
-claimed_by: rachard
-claimed_branch: feat/FEAT-007
-claimed_at: "2026-12-29T23:11:46Z"
+completed_release: v1.3.9
+completed_at: 2026-12-31
 problem_statement: Users want an instant <=2 sentence objective synthesis of current sector rotation, leaders, laggards, and volume shifts at the top of the Sectors tab.
 expected_impact: High - delivers <5s ADHD-friendly regime takeaway grounded in owned Postgres RRG and momentum data.
 usage_frequency: daily

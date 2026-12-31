@@ -3,13 +3,12 @@ id: FEAT-005
 title: Sector Rotation RRG, Performance & Momentum Tab
 category: feature
 priority: P2
-status: In Progress
+status: Completed
 components:
   - common-lib
   - quant-pwa
-claimed_by: rachard
-claimed_branch: feat/FEAT-005
-claimed_at: "2026-12-29T23:02:06Z"
+completed_release: v1.3.9
+completed_at: 2026-12-31
 problem_statement: Daily sector rotation checks require leaving Quant AI for external sites with no owned historical RRG data in Postgres.
 expected_impact: High - daily pre-market and intraday sector leadership visibility backed by owned TimescaleDB history.
 usage_frequency: daily
