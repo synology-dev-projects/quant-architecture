@@ -3,13 +3,12 @@ id: BUG-013
 title: Stage 1.5 self-hosted runner deadlock when quant-pwa master holds runner while waiting on queued common-lib
 category: bug
 priority: P2
-status: In Progress
+status: Completed
 components:
   - quant-pwa
   - cicd
-claimed_by: racha
-claimed_branch: fix/BUG-013
-claimed_at: "2026-12-31T03:13:05Z"
+completed_release: v1.4.0
+completed_at: 2026-12-31
 created: 2026-12-25
 ---
 

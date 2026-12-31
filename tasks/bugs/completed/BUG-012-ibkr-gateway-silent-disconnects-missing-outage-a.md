@@ -3,11 +3,13 @@ id: BUG-012
 title: IBKR Gateway Silent Disconnects & Missing Outage Alerting
 category: bug
 priority: P2
-status: Backlog
+status: Completed
 components:
   - common-lib
   - quant-pwa
   - nas-infra
+completed_release: v1.4.0
+completed_at: 2026-12-31
 created: 2026-12-25
 ---
 

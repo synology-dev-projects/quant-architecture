@@ -6,17 +6,15 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 1 | 3 | 3 | **7** |
-| **Completed / Done** | 12 | 14 | 12 | **38** |
+| **Active / Backlog** | 1 | 3 | 1 | **5** |
+| **Completed / Done** | 12 | 14 | 14 | **40** |
 | **Total Tracked** | 13 | 17 | 15 | **45** |
 
 ---
 
 ## In-Flight Work (Claimed / Staged)
 
-| Priority | ID | Status | Summary | Components | Branch / SHA | Ticket |
-| :---: | :---: | :---: | :--- | :--- | :--- | :--- |
-| 🟠 **P2** | `BUG-013` | 🔨 In Progress | Stage 1.5 self-hosted runner deadlock when quant-pwa master holds runner while waiting on queued common-lib | `quant-pwa`, `cicd` | `fix/BUG-013` | [BUG-013](bugs/active/BUG-013-stage-1-5-self-hosted-runner-deadlock-when-quant.md) |
+_No tasks currently claimed or staged._
 
 ---
 
@@ -37,8 +35,6 @@
 ### 3. Bugs (`bugs/active/`)
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
-| 🟠 **P2** | `BUG-012` | Backlog | IBKR Gateway Silent Disconnects & Missing Outage Alerting | `common-lib`, `quant-pwa`, `nas-infra` | - / - | [BUG-012](bugs/active/BUG-012-ibkr-gateway-silent-disconnects-missing-outage-a.md) |
-| 🟠 **P2** | `BUG-013` | 🔨 In Progress | Stage 1.5 self-hosted runner deadlock when quant-pwa master holds runner while waiting on queued common-lib | `quant-pwa`, `cicd` | - / - | [BUG-013](bugs/active/BUG-013-stage-1-5-self-hosted-runner-deadlock-when-quant.md) |
 | 🟢 **P4** | `BUG-001` | Active | NAS Non-Root SSH Docker Permission Guard | `nas-infra` | Low / Low | [BUG-001](bugs/active/BUG-001-nas-staging-lifecycle.md) |
 
 ---
@@ -84,6 +80,8 @@
 | :---: | :--- | :---: | :---: | :--- |
 | `BUG-FLOW-EDGE` | Options Flow Passcode Auth & .EDGE Verification Gate | `v1.1.40` | - | [BUG-FLOW-EDGE](bugs/completed/BUG-FLOW-EDGE-auth-passcode-verification.md) |
 | `BUG-DEPLOY-01` | Automated Health-Gate & Auto-Rollback in Synology Pipeline | `v1.1.19` | - | [BUG-DEPLOY-01](bugs/completed/BUG-DEPLOY-01-auto-rollback-health-gate.md) |
+| `BUG-013` | Stage 1.5 self-hosted runner deadlock when quant-pwa master holds runner while waiting on queued common-lib | `v1.4.0` | 2026-12-31 | [BUG-013](bugs/completed/BUG-013-stage-1-5-self-hosted-runner-deadlock-when-quant.md) |
+| `BUG-012` | IBKR Gateway Silent Disconnects & Missing Outage Alerting | `v1.4.0` | 2026-12-31 | [BUG-012](bugs/completed/BUG-012-ibkr-gateway-silent-disconnects-missing-outage-a.md) |
 | `BUG-011` | 4-Pipeline Scheduled Execution Parity and Staleness Remediation | `-` | - | [BUG-011](bugs/completed/BUG-011-pipeline-scheduling-and-staleness.md) |
 | `BUG-010` | Build Version Increment & Parity Automation Life-Cycle | `v1.2.1` | - | [BUG-010](bugs/completed/BUG-010-build-increment-automation.md) |
 | `BUG-009` | GLXY Spot Price Discrepancy & CBOE Underlying Price Extraction | `-` | - | [BUG-009](bugs/completed/BUG-009-glxy-spot-price-cboe-fix.md) |
