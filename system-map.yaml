@@ -404,3 +404,19 @@ features:
     ui_entry: "Planned (FEAT-003)"
     external_sources:
       - sec_edgar
+
+  sector_rotation_rrg:
+    name: "Sector Rotation RRG, Performance & Momentum"
+    status: prod
+    intent: "Display SPY-relative sector rotation RRG trails, cumulative performance curves, momentum table, and objective AI brief."
+    repos:
+      - quant-pwa
+    ui_entry: "quant-pwa/frontend (Sectors tab, RRG & Performance Canvas charts)"
+    api_routes:
+      - "GET /api/sectors/overview"
+      - "GET /api/sectors/summary"
+      - "POST /api/sectors/sync"
+    invariants:
+      - "All sector views follow the canonical Bloomberg Terminal design tokens (00-bloomberg-tokens.css)."
+    tests:
+      - quant-pwa/frontend/tests/test_sectors_view.js

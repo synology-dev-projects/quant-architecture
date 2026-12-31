@@ -6,8 +6,8 @@
 
 | Category | Features | Enhancements | Bugs | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| **Active / Backlog** | 4 | 4 | 3 | **11** |
-| **Completed / Done** | 9 | 13 | 12 | **34** |
+| **Active / Backlog** | 4 | 3 | 3 | **10** |
+| **Completed / Done** | 9 | 14 | 12 | **35** |
 | **Total Tracked** | 13 | 17 | 15 | **45** |
 
 ---
@@ -35,7 +35,6 @@
 ### 2. Enhancements (`enhancements/active/`)
 | Priority | ID | Status | Summary | Components | Impact / Effort | Ticket |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
-| 🔴 **P1** | `ENH-012` | Backlog | Bloombergify Entire Quant PWA UI & Enforce Unified Design System | `quant-pwa/frontend`, `.agents/rules`, `.agents/skills` | - / - | [ENH-012](enhancements/active/ENH-012-bloombergify-entire-quant-pwa-ui-enforce-unified.md) |
 | 🟠 **P2** | `ENH-009` | Backlog | Project-Wide Architecture Pattern, Naming & Model/Process Contract Spec | `quant-architecture`, `quant-pwa`, `common-lib` | - / - | [ENH-009](enhancements/active/ENH-009-project-wide-architecture-pattern-naming-model-p.md) |
 | 🟡 **P3** | `ENH-002` | Active | Quant Level Email Attachment PDF Fallback Parser | `quant-level-pipeline` | Low-Med / Low | [ENH-002](enhancements/active/ENH-002-quant-level-pdf-parser.md) |
 | 🟡 **P3** | `ENH-011` | Backlog | Retire CBOE Delayed Data Fallback in IBKR GEX/DEX Extractor | `common-lib`, `quant-pwa` | - / - | [ENH-011](enhancements/active/ENH-011-retire-cboe-delayed-data-fallback-in-ibkr-gex-de.md) |
@@ -72,6 +71,7 @@
 | `ENH-FLOW-03` | Smart /flow Overload for Single-Day & Ticker Flow | `v1.1.8` | - | [ENH-FLOW-03](enhancements/completed/ENH-FLOW-03-smart-flow-overload.md) |
 | `ENH-DEPLOY-03` | CI-Driven Automated Living Documentation & Architecture Sync | `v1.1.24` | - | [ENH-DEPLOY-03](enhancements/completed/ENH-DEPLOY-03-living-docs-ci-sync.md) |
 | `ENH-DEPLOY-02` | Git Worktree Isolation for Parallel Subagent Fleet | `v1.1.22` | - | [ENH-DEPLOY-02](enhancements/completed/ENH-DEPLOY-02-git-worktree-isolation.md) |
+| `ENH-012` | Bloombergify Entire Quant PWA UI & Enforce Unified Design System | `-` | 2026-12-31 | [ENH-012](enhancements/completed/ENH-012-bloombergify-entire-quant-pwa-ui-enforce-unified.md) |
 | `ENH-010` | Prevent Test Bloat and Test Rot Across Refactors & Removals | `v1.3.7` | 2026-12-25 | [ENH-010](enhancements/completed/ENH-010-prevent-test-bloat-and-test-rot-across-refactors.md) |
 | `ENH-008` | Automated Multi-Task Lifecycle Tracking & Mandatory Feature Purpose Gate | `harness` | 2026-12-25 | [ENH-008](enhancements/completed/ENH-008-task-lifecycle-automation-and-purpose-gate.md) |
 | `ENH-007` | Testing Strategy Overhaul & CI/CD Placement Audit | `v1.3.7` | 2026-12-25 | [ENH-007](enhancements/completed/ENH-007-testing-strategy-and-cicd-placement.md) |

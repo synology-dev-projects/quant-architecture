@@ -67,6 +67,7 @@ graph LR
 | **Pipeline Orchestration & DAG Status Console** (`pipeline_orchestration_dag`) | `prod` | `quant-pwa`, `common-lib` | 3 REST | `pipeline_runs` | - | - |
 | **Polymorphic MCP Server Hub** (`mcp_agent_hub`) | `prod` | `quant-pwa` | 4 REST / 1 MCP | - | gemini_api | - |
 | **SEC 10-K/10-Q Material Risk Factor Ingestion** (`sec_filings_ingestion`) | `planned` | `sec-filings-pipeline`, `common-lib` | 0 REST | - | sec_edgar | - |
+| **Sector Rotation RRG, Performance & Momentum** (`sector_rotation_rrg`) | `prod` | `quant-pwa` | 3 REST | - | - | - |
 
 ## 3. Feature Vertical Slices
 
@@ -179,6 +180,14 @@ graph LR
 - **UI Entry:** Planned (FEAT-003)
 - **Repos:** `sec-filings-pipeline`, `common-lib`
 - **External Sources:** `sec_edgar`
+
+### Sector Rotation RRG, Performance & Momentum (`sector_rotation_rrg`)
+- **Status:** `prod`
+- **UI Entry:** quant-pwa/frontend (Sectors tab, RRG & Performance Canvas charts)
+- **Repos:** `quant-pwa`
+- **REST Routes:** `GET /api/sectors/overview`, `GET /api/sectors/summary`, `POST /api/sectors/sync`
+- **Invariants:**
+  - All sector views follow the canonical Bloomberg Terminal design tokens (00-bloomberg-tokens.css).
 
 ## 4. Repository Registry (Executable SSOT)
 
